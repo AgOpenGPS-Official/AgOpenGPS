@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -19,7 +20,9 @@ namespace AgOpenGPS
         private int lastGuidanceLineDeviation;
         private DateTimeOffset guidanceLineDeviationTime;
         private int lastActualSpeed;
-        private DateTimeOffset actualSpeedTime;
+        private readonly Stopwatch actualSpeedClock = Stopwatch.StartNew();
+        private TimeSpan actualSpeedTime;
+        private bool actualSpeedSent;
         private int lastTotalDistance;
         private DateTimeOffset totalDistanceTime;
 
@@ -125,16 +128,17 @@ namespace AgOpenGPS
 
         public void SetActualSpeed(int speed)
         {
-            if (speed == lastActualSpeed)
+            TimeSpan now = actualSpeedClock.Elapsed;
+            TimeSpan sinceLastSend = now - actualSpeedTime;
+            if (actualSpeedSent
+                && (sinceLastSend < TimeSpan.FromMilliseconds(100)
+                    || (speed == lastActualSpeed && sinceLastSend < TimeSpan.FromSeconds(1))))
             {
                 return;
             }
-            if (DateTimeOffset.Now - actualSpeedTime < TimeSpan.FromMilliseconds(100))
-            {
-                return;
-            }
+            actualSpeedSent = true;
             lastActualSpeed = speed;
-            actualSpeedTime = DateTimeOffset.Now;
+            actualSpeedTime = now;
             SendProcessData(397, speed);
         }
 
