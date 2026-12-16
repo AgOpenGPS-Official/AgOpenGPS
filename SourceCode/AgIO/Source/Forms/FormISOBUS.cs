@@ -40,6 +40,8 @@ namespace AgIO
             textBoxCanAddress.Text = Properties.Settings.Default.isobus_canAddress;
         }
 
+        public bool IsTaskControllerRunning => aogTaskControllerProcess != null && !aogTaskControllerProcess.HasExited;
+
         private bool IsAddressAdapter()
         {
             return cboxRadioAdapter.SelectedItem != null && adapterAddressHints.ContainsKey(cboxRadioAdapter.SelectedItem.ToString());
@@ -68,15 +70,7 @@ namespace AgIO
                     return;
                 }
 
-                // Stop any other running instances
-                Process[] processes = Process.GetProcessesByName("AOG-TaskController");
-                foreach (Process process in processes)
-                {
-                    process.Kill();
-                }
-
-                path += @"\bin\AOG-TaskController.exe";
-
+                // Check the address before stopping a running AOG-TaskController
                 string channel = cboxRadioChannel.SelectedItem?.ToString() ?? "";
                 if (IsAddressAdapter())
                 {
@@ -87,6 +81,15 @@ namespace AgIO
                         return;
                     }
                 }
+
+                // Stop any other running instances
+                Process[] processes = Process.GetProcessesByName("AOG-TaskController");
+                foreach (Process process in processes)
+                {
+                    process.Kill();
+                }
+
+                path += @"\bin\AOG-TaskController.exe";
 
                 var arguments = $"--can_adapter={cboxRadioAdapter.SelectedItem} --can_channel={channel} --log_level=debug  --log2file";
 
