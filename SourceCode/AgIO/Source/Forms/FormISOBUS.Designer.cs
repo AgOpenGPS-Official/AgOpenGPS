@@ -38,6 +38,7 @@
             this.flowLayoutChannel = new System.Windows.Forms.FlowLayoutPanel();
             this.lblChannel = new System.Windows.Forms.Label();
             this.cboxRadioChannel = new System.Windows.Forms.ComboBox();
+            this.textBoxCanAddress = new System.Windows.Forms.TextBox();
             this.flowLayoutDownloadIsobus = new System.Windows.Forms.FlowLayoutPanel();
             this.lblDownloadIsobus = new System.Windows.Forms.Label();
             this.linkDownloadIsobus = new System.Windows.Forms.LinkLabel();
@@ -106,7 +107,11 @@
             "PEAK-PCAN",
             "InnoMaker-USB2CAN",
             "Rusoku-TouCAN",
-            "SYS-TEC-USB2CAN"});
+            "SYS-TEC-USB2CAN",
+            "CandleLight",
+            "Kvaser",
+            "Proemion",
+            "CANsub"});
             this.cboxRadioAdapter.Location = new System.Drawing.Point(3, 21);
             this.cboxRadioAdapter.Name = "cboxRadioAdapter";
             this.cboxRadioAdapter.Size = new System.Drawing.Size(221, 37);
@@ -150,6 +155,7 @@
             // 
             this.flowLayoutChannel.Controls.Add(this.lblChannel);
             this.flowLayoutChannel.Controls.Add(this.cboxRadioChannel);
+            this.flowLayoutChannel.Controls.Add(this.textBoxCanAddress);
             this.flowLayoutChannel.Location = new System.Drawing.Point(251, 3);
             this.flowLayoutChannel.Name = "flowLayoutChannel";
             this.flowLayoutChannel.Size = new System.Drawing.Size(133, 69);
@@ -181,6 +187,19 @@
             this.cboxRadioChannel.Size = new System.Drawing.Size(116, 37);
             this.cboxRadioChannel.TabIndex = 179;
             this.cboxRadioChannel.SelectedIndexChanged += new System.EventHandler(this.cboxRadioChannel_SelectedIndexChanged);
+            // 
+            // textBoxCanAddress
+            // 
+            this.textBoxCanAddress.BackColor = System.Drawing.Color.AliceBlue;
+            this.textBoxCanAddress.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Bold);
+            this.textBoxCanAddress.Location = new System.Drawing.Point(3, 21);
+            this.textBoxCanAddress.MaxLength = 64;
+            this.textBoxCanAddress.Name = "textBoxCanAddress";
+            this.textBoxCanAddress.Size = new System.Drawing.Size(228, 30);
+            this.textBoxCanAddress.TabIndex = 181;
+            this.textBoxCanAddress.Visible = false;
+            this.textBoxCanAddress.Click += new System.EventHandler(this.textBoxCanAddress_Click);
+            this.textBoxCanAddress.TextChanged += new System.EventHandler(this.textBoxCanAddress_TextChanged);
             // 
             // flowLayoutDownloadIsobus
             // 
@@ -270,5 +289,6 @@
         private System.Windows.Forms.FlowLayoutPanel flowLayoutChannel;
         private System.Windows.Forms.Label lblChannel;
         private System.Windows.Forms.ComboBox cboxRadioChannel;
+        private System.Windows.Forms.TextBox textBoxCanAddress;
     }
 }
