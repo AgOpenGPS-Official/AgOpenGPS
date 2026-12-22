@@ -855,8 +855,10 @@ namespace AgOpenGPS
             //if the whole path driving driving process is green
             if (recPath.isDrivingRecordedPath) recPath.UpdatePosition();
 
-            // Outside the free drive check, listeners need the track context in both modes
+            // Outside the free drive check, listeners need the track context and field size in both modes
             isobus.SendGuidanceTrackContext();
+            // The stored area can be out of date once the last boundary is gone
+            if (isJobStarted) isobus.SetFieldArea(bnd.bndList.Count > 0 ? (int)fd.areaBoundaryOuterLessInner : 0);
 
             // If Drive button off - normal autosteer 
             if (!vehicle.isInFreeDriveMode)
