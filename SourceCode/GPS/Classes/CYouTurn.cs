@@ -2824,7 +2824,9 @@ namespace AgOpenGPS
 
                     //sharp turns on you turn.
                     //update base on autosteer settings and distance from line
-                    double goalPointDistance = mf.vehicle.UpdateGoalPointDistance();
+                    double goalPointDistance = uTurnStyle == 0 && !mf.isReverse && mf.steerCheck.IsTurnLookAheadOn
+                        ? mf.steerCheck.GetTurnLookAhead(youTurnRadius)
+                        : mf.vehicle.UpdateGoalPointDistance();
 
                     //goalPointDistance *= mf.vehicle.uturnCompensation;
 

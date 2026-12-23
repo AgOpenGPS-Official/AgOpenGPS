@@ -38,6 +38,11 @@ namespace AgOpenGPS.Properties
         public double setAS_minSteerSpeed = 0;
         public bool setAS_isSteerInReverse = false;
 
+        // What the steering of this vehicle can do, found by the steer check. 0 = not measured yet
+        public double setAS_steerRate = 0;
+        public double setAS_steerLag = 0;
+        public bool setAS_isTurnLookAheadOn = false;
+
         // IMU settings
         public double setIMU_rollZero = 0.0;
         public double setIMU_rollFilter = 0.0;

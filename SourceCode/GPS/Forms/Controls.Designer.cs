@@ -2134,6 +2134,17 @@ namespace AgOpenGPS
             Form formG = new FormGraphSteer(this);
             formG.Show(this);
         }
+        private void steerCheckToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Form open = Application.OpenForms[nameof(FormSteerCheck)];
+            if (open != null)
+            {
+                open.Focus();
+                return;
+            }
+
+            new FormSteerCheck(this).Show(this);
+        }
         private void xTEChartToolStripMenuItem_Click(object sender, EventArgs e)
         {
             //check if window already exists
@@ -2411,6 +2422,7 @@ namespace AgOpenGPS
         private ToolStripMenuItem steerChartToolStripMenuItem;
         private ToolStripMenuItem headingChartToolStripMenuItem;
         private ToolStripMenuItem xTEChartToolStripMenuItem;
+        private ToolStripMenuItem steerCheckToolStripMenuItem;
     }//end class
 
 }//end namespace

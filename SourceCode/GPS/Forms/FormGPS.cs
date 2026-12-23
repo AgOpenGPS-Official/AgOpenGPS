@@ -275,6 +275,11 @@ namespace AgOpenGPS
         /// </summary>
         public CSmartWAS smartWAS;
 
+        /// <summary>
+        /// Measures how well the vehicle steers and gives advice on the settings
+        /// </summary>
+        public CSteerCheck steerCheck;
+
         #endregion // Class Props and instances
 
         //The method assigned to the PowerModeChanged event call
@@ -407,6 +412,8 @@ namespace AgOpenGPS
 
             //Smart WAS Calibration system
             smartWAS = new CSmartWAS(this);
+
+            steerCheck = new CSteerCheck(this);
         }
 
         private void FormGPS_Load(object sender, EventArgs e)

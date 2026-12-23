@@ -4392,5 +4392,329 @@ namespace AgOpenGPS.Core.Translations {
                 return ResourceManager.GetString("gsFileResult", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Steer Check
+        /// </summary>
+        public static string gsSteerCheck {
+            get {
+                return ResourceManager.GetString("gsSteerCheck", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to On the line
+        /// </summary>
+        public static string gsScLine {
+            get {
+                return ResourceManager.GetString("gsScLine", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to U-turn
+        /// </summary>
+        public static string gsScTurn {
+            get {
+                return ResourceManager.GetString("gsScTurn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Steering motor
+        /// </summary>
+        public static string gsScMotor {
+            get {
+                return ResourceManager.GetString("gsScMotor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Use this value
+        /// </summary>
+        public static string gsScApply {
+            get {
+                return ResourceManager.GetString("gsScApply", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Put back {0}
+        /// </summary>
+        public static string gsScUndo {
+            get {
+                return ResourceManager.GetString("gsScUndo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Measure motor
+        /// </summary>
+        public static string gsScMeasure {
+            get {
+                return ResourceManager.GetString("gsScMeasure", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stop
+        /// </summary>
+        public static string gsScStop {
+            get {
+                return ResourceManager.GetString("gsScStop", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Turn it on
+        /// </summary>
+        public static string gsScTurnOn {
+            get {
+                return ResourceManager.GetString("gsScTurnOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Turn it off
+        /// </summary>
+        public static string gsScTurnOff {
+            get {
+                return ResourceManager.GetString("gsScTurnOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Drive with autosteer for {0} more seconds.
+        /// </summary>
+        public static string gsScLineWait {
+            get {
+                return ResourceManager.GetString("gsScLineWait", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Steers well, nothing to change.
+        /// </summary>
+        public static string gsScLineGood {
+            get {
+                return ResourceManager.GetString("gsScLineGood", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The wheels do not reach the wanted angle ({0}° off). Check the WAS zero and the linkage first.
+        /// </summary>
+        public static string gsScWasCheck {
+            get {
+                return ResourceManager.GetString("gsScWasCheck", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The wheels overshoot. Lower the gain from {0} to {1}.
+        /// </summary>
+        public static string gsScLowerGain {
+            get {
+                return ResourceManager.GetString("gsScLowerGain", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The wheels react late. Raise the gain from {0} to {1}.
+        /// </summary>
+        public static string gsScRaiseGain {
+            get {
+                return ResourceManager.GetString("gsScRaiseGain", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The wheels skip small corrections. Raise the minimum from {0} to {1}.
+        /// </summary>
+        public static string gsScRaiseMin {
+            get {
+                return ResourceManager.GetString("gsScRaiseMin", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Corrects too sharply. Raise the look-ahead from {0} to {1}.
+        /// </summary>
+        public static string gsScRaiseLook {
+            get {
+                return ResourceManager.GetString("gsScRaiseLook", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Runs {0} beside the line. Check the antenna offset, roll zero and WAS zero.
+        /// </summary>
+        public static string gsScOffset {
+            get {
+                return ResourceManager.GetString("gsScOffset", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Error {0}, before the change {1}.
+        /// </summary>
+        public static string gsScBetter {
+            get {
+                return ResourceManager.GetString("gsScBetter", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Drive a U-turn with autosteer to see the result.
+        /// </summary>
+        public static string gsScTurnWait {
+            get {
+                return ResourceManager.GetString("gsScTurnWait", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Turns well.
+        /// </summary>
+        public static string gsScTurnGood {
+            get {
+                return ResourceManager.GetString("gsScTurnGood", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The radius is too small for these wheels. Set at least {0}.
+        /// </summary>
+        public static string gsScTurnRadius {
+            get {
+                return ResourceManager.GetString("gsScTurnRadius", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Too fast for this motor. Turn at {0} or slower, or use a larger radius.
+        /// </summary>
+        public static string gsScTurnFast {
+            get {
+                return ResourceManager.GetString("gsScTurnFast", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The look-ahead for the line is too long for the turn. Turn on the separate one.
+        /// </summary>
+        public static string gsScTurnLook {
+            get {
+                return ResourceManager.GetString("gsScTurnLook", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Check the results on the line and measure the motor.
+        /// </summary>
+        public static string gsScTurnSteer {
+            get {
+                return ResourceManager.GetString("gsScTurnSteer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Separate look-ahead for turns
+        /// </summary>
+        public static string gsScTurnSeparate {
+            get {
+                return ResourceManager.GetString("gsScTurnSeparate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not measured. A cautious value is used.
+        /// </summary>
+        public static string gsScMotorUnknown {
+            get {
+                return ResourceManager.GetString("gsScMotorUnknown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Turns {0}°/s, reacts in {1} s.
+        /// </summary>
+        public static string gsScMotorKnown {
+            get {
+                return ResourceManager.GetString("gsScMotorKnown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Measuring, keep clear of the wheels.
+        /// </summary>
+        public static string gsScMotorBusy {
+            get {
+                return ResourceManager.GetString("gsScMotorBusy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The wheels did not follow. Check the steer switch and motor.
+        /// </summary>
+        public static string gsScMotorFailed {
+            get {
+                return ResourceManager.GetString("gsScMotorFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The wheels will turn left and right by themselves. The tractor must stand still and nobody may be near the wheels. Start?
+        /// </summary>
+        public static string gsScMotorAsk {
+            get {
+                return ResourceManager.GetString("gsScMotorAsk", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stop the tractor, turn autosteer off and check that the steer module is connected.
+        /// </summary>
+        public static string gsScMotorStand {
+            get {
+                return ResourceManager.GetString("gsScMotorStand", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Close the steer settings first.
+        /// </summary>
+        public static string gsScCloseSteer {
+            get {
+                return ResourceManager.GetString("gsScCloseSteer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Average error
+        /// </summary>
+        public static string gsScErrorAvg {
+            get {
+                return ResourceManager.GetString("gsScErrorAvg", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Weave
+        /// </summary>
+        public static string gsScWeave {
+            get {
+                return ResourceManager.GetString("gsScWeave", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Last turns
+        /// </summary>
+        public static string gsScLastTurns {
+            get {
+                return ResourceManager.GetString("gsScLastTurns", resourceCulture);
+            }
+        }
     }
 }

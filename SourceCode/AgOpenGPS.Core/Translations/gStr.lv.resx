@@ -1232,4 +1232,112 @@ IZMANTOJIET UZ SAVU RISKU.</value>
   <data name="v_AboutIntro" xml:space="preserve">
     <value>https://www.youtube.com/watch?v=iN2cZ8avHag</value>
   </data>
+  <data name="gsSteerCheck" xml:space="preserve">
+    <value>Stūrēšanas pārbaude</value>
+  </data>
+  <data name="gsScLine" xml:space="preserve">
+    <value>Uz līnijas</value>
+  </data>
+  <data name="gsScTurn" xml:space="preserve">
+    <value>Apgriešanās</value>
+  </data>
+  <data name="gsScMotor" xml:space="preserve">
+    <value>Stūres motors</value>
+  </data>
+  <data name="gsScApply" xml:space="preserve">
+    <value>Izmantot šo vērtību</value>
+  </data>
+  <data name="gsScUndo" xml:space="preserve">
+    <value>Atlikt atpakaļ {0}</value>
+  </data>
+  <data name="gsScMeasure" xml:space="preserve">
+    <value>Izmērīt motoru</value>
+  </data>
+  <data name="gsScStop" xml:space="preserve">
+    <value>Apturēt</value>
+  </data>
+  <data name="gsScTurnOn" xml:space="preserve">
+    <value>Ieslēgt</value>
+  </data>
+  <data name="gsScTurnOff" xml:space="preserve">
+    <value>Izslēgt</value>
+  </data>
+  <data name="gsScLineWait" xml:space="preserve">
+    <value>Brauc ar autostūri vēl {0} sekundes.</value>
+  </data>
+  <data name="gsScLineGood" xml:space="preserve">
+    <value>Stūrē labi, neko nevajag mainīt.</value>
+  </data>
+  <data name="gsScWasCheck" xml:space="preserve">
+    <value>Riteņi nesasniedz vajadzīgo leņķi (starpība {0}°). Vispirms pārbaudi WAS nulli un stieņus.</value>
+  </data>
+  <data name="gsScLowerGain" xml:space="preserve">
+    <value>Riteņi pārskrien pāri. Samazini pastiprinājumu no {0} uz {1}.</value>
+  </data>
+  <data name="gsScRaiseGain" xml:space="preserve">
+    <value>Riteņi reaģē vēlu. Palielini pastiprinājumu no {0} uz {1}.</value>
+  </data>
+  <data name="gsScRaiseMin" xml:space="preserve">
+    <value>Riteņi neizpilda mazās korekcijas. Palielini minimumu no {0} uz {1}.</value>
+  </data>
+  <data name="gsScRaiseLook" xml:space="preserve">
+    <value>Koriģē par asu. Palielini look ahead no {0} uz {1}.</value>
+  </data>
+  <data name="gsScOffset" xml:space="preserve">
+    <value>Brauc {0} blakus līnijai. Pārbaudi antenas nobīdi, sasveres nulli un WAS nulli.</value>
+  </data>
+  <data name="gsScBetter" xml:space="preserve">
+    <value>Kļūda {0}, pirms izmaiņas {1}.</value>
+  </data>
+  <data name="gsScTurnWait" xml:space="preserve">
+    <value>Apgriezies ar autostūri, lai redzētu rezultātu.</value>
+  </data>
+  <data name="gsScTurnGood" xml:space="preserve">
+    <value>Apgriežas labi.</value>
+  </data>
+  <data name="gsScTurnRadius" xml:space="preserve">
+    <value>Šiem riteņiem rādiuss ir par mazu. Iestati vismaz {0}.</value>
+  </data>
+  <data name="gsScTurnFast" xml:space="preserve">
+    <value>Šim motoram par ātru. Apgriezies ar {0} vai lēnāk, vai palielini rādiusu.</value>
+  </data>
+  <data name="gsScTurnLook" xml:space="preserve">
+    <value>Taisnes look ahead pagriezienam ir par garu. Ieslēdz atsevišķo.</value>
+  </data>
+  <data name="gsScTurnSteer" xml:space="preserve">
+    <value>Pārbaudi rezultātus uz līnijas un izmēri motoru.</value>
+  </data>
+  <data name="gsScTurnSeparate" xml:space="preserve">
+    <value>Atsevišķs look ahead pagriezieniem</value>
+  </data>
+  <data name="gsScMotorUnknown" xml:space="preserve">
+    <value>Nav izmērīts. Lieto piesardzīgu vērtību.</value>
+  </data>
+  <data name="gsScMotorKnown" xml:space="preserve">
+    <value>Griež {0}°/s, reaģē pēc {1} s.</value>
+  </data>
+  <data name="gsScMotorBusy" xml:space="preserve">
+    <value>Mēra, netuvojies riteņiem.</value>
+  </data>
+  <data name="gsScMotorFailed" xml:space="preserve">
+    <value>Riteņi nekustējās līdzi. Pārbaudi stūres slēdzi un motoru.</value>
+  </data>
+  <data name="gsScMotorAsk" xml:space="preserve">
+    <value>Riteņi paši griezīsies pa kreisi un pa labi. Traktoram jāstāv, un pie riteņiem nedrīkst būt cilvēku. Sākt?</value>
+  </data>
+  <data name="gsScMotorStand" xml:space="preserve">
+    <value>Apturi traktoru, izslēdz autostūri un pārbaudi, vai stūres modulis ir pieslēgts.</value>
+  </data>
+  <data name="gsScCloseSteer" xml:space="preserve">
+    <value>Vispirms aizver stūres iestatījumus.</value>
+  </data>
+  <data name="gsScErrorAvg" xml:space="preserve">
+    <value>Vidējā kļūda</value>
+  </data>
+  <data name="gsScWeave" xml:space="preserve">
+    <value>Vīšanās</value>
+  </data>
+  <data name="gsScLastTurns" xml:space="preserve">
+    <value>Pēdējās reizes</value>
+  </data>
 </root>

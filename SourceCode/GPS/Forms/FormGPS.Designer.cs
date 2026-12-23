@@ -90,6 +90,7 @@ namespace AgOpenGPS
             this.steerChartToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.headingChartToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.xTEChartToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.steerCheckToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.rollCheckToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.boundaryToolToolStripMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.eventViewerToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -980,6 +981,7 @@ namespace AgOpenGPS
             // steerChartStripMenu
             // 
             this.steerChartStripMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.steerCheckToolStripMenuItem,
             this.steerChartToolStripMenuItem,
             this.headingChartToolStripMenuItem,
             this.xTEChartToolStripMenuItem,
@@ -988,6 +990,14 @@ namespace AgOpenGPS
             this.steerChartStripMenu.Name = "steerChartStripMenu";
             this.steerChartStripMenu.Size = new System.Drawing.Size(450, 70);
             this.steerChartStripMenu.Text = "Charts";
+            // 
+            // steerCheckToolStripMenuItem
+            // 
+            this.steerCheckToolStripMenuItem.Image = global::AgOpenGPS.Properties.Resources.AutoSteerOn;
+            this.steerCheckToolStripMenuItem.Name = "steerCheckToolStripMenuItem";
+            this.steerCheckToolStripMenuItem.Size = new System.Drawing.Size(430, 44);
+            this.steerCheckToolStripMenuItem.Text = "Steer Check";
+            this.steerCheckToolStripMenuItem.Click += new System.EventHandler(this.steerCheckToolStripMenuItem_Click);
             // 
             // steerChartToolStripMenuItem
             // 

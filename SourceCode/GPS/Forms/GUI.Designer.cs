@@ -427,6 +427,7 @@ namespace AgOpenGPS
             steerChartToolStripMenuItem.Text = gStr.gsSteerChart;
             headingChartToolStripMenuItem.Text = gStr.gsHeadingChart;
             xTEChartToolStripMenuItem.Text = gStr.gsXTEChart;
+            steerCheckToolStripMenuItem.Text = gStr.gsSteerCheck;
             loadVehicleToolToolStripMenuItem.Text = gStr.gsLoadVehicleTool;
         }
 

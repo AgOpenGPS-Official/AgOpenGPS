@@ -855,6 +855,8 @@ namespace AgOpenGPS
             //if the whole path driving driving process is green
             if (recPath.isDrivingRecordedPath) recPath.UpdatePosition();
 
+            steerCheck.UpdateStepTest();
+
             // If Drive button off - normal autosteer 
             if (!vehicle.isInFreeDriveMode)
             {
@@ -1009,6 +1011,8 @@ namespace AgOpenGPS
 
             //out serial to autosteer module  //indivdual classes load the distance and heading deltas 
             SendPgnToLoop(p_254.pgn);
+
+            steerCheck.AddSample();
 
             //for average cross track error
             if (guidanceLineDistanceOff < 29000)

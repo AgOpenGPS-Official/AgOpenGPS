@@ -1605,4 +1605,112 @@ USE AT OWN RISK.</value>
   <data name="v_AboutIntro" xml:space="preserve">
     <value>https://www.youtube.com/watch?v=iN2cZ8avHag</value>
   </data>
+  <data name="gsSteerCheck" xml:space="preserve">
+    <value>Steer Check</value>
+  </data>
+  <data name="gsScLine" xml:space="preserve">
+    <value>On the line</value>
+  </data>
+  <data name="gsScTurn" xml:space="preserve">
+    <value>U-turn</value>
+  </data>
+  <data name="gsScMotor" xml:space="preserve">
+    <value>Steering motor</value>
+  </data>
+  <data name="gsScApply" xml:space="preserve">
+    <value>Use this value</value>
+  </data>
+  <data name="gsScUndo" xml:space="preserve">
+    <value>Put back {0}</value>
+  </data>
+  <data name="gsScMeasure" xml:space="preserve">
+    <value>Measure motor</value>
+  </data>
+  <data name="gsScStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="gsScTurnOn" xml:space="preserve">
+    <value>Turn it on</value>
+  </data>
+  <data name="gsScTurnOff" xml:space="preserve">
+    <value>Turn it off</value>
+  </data>
+  <data name="gsScLineWait" xml:space="preserve">
+    <value>Drive with autosteer for {0} more seconds.</value>
+  </data>
+  <data name="gsScLineGood" xml:space="preserve">
+    <value>Steers well, nothing to change.</value>
+  </data>
+  <data name="gsScWasCheck" xml:space="preserve">
+    <value>The wheels do not reach the wanted angle ({0}° off). Check the WAS zero and the linkage first.</value>
+  </data>
+  <data name="gsScLowerGain" xml:space="preserve">
+    <value>The wheels overshoot. Lower the gain from {0} to {1}.</value>
+  </data>
+  <data name="gsScRaiseGain" xml:space="preserve">
+    <value>The wheels react late. Raise the gain from {0} to {1}.</value>
+  </data>
+  <data name="gsScRaiseMin" xml:space="preserve">
+    <value>The wheels skip small corrections. Raise the minimum from {0} to {1}.</value>
+  </data>
+  <data name="gsScRaiseLook" xml:space="preserve">
+    <value>Corrects too sharply. Raise the look-ahead from {0} to {1}.</value>
+  </data>
+  <data name="gsScOffset" xml:space="preserve">
+    <value>Runs {0} beside the line. Check the antenna offset, roll zero and WAS zero.</value>
+  </data>
+  <data name="gsScBetter" xml:space="preserve">
+    <value>Error {0}, before the change {1}.</value>
+  </data>
+  <data name="gsScTurnWait" xml:space="preserve">
+    <value>Drive a U-turn with autosteer to see the result.</value>
+  </data>
+  <data name="gsScTurnGood" xml:space="preserve">
+    <value>Turns well.</value>
+  </data>
+  <data name="gsScTurnRadius" xml:space="preserve">
+    <value>The radius is too small for these wheels. Set at least {0}.</value>
+  </data>
+  <data name="gsScTurnFast" xml:space="preserve">
+    <value>Too fast for this motor. Turn at {0} or slower, or use a larger radius.</value>
+  </data>
+  <data name="gsScTurnLook" xml:space="preserve">
+    <value>The look-ahead for the line is too long for the turn. Turn on the separate one.</value>
+  </data>
+  <data name="gsScTurnSteer" xml:space="preserve">
+    <value>Check the results on the line and measure the motor.</value>
+  </data>
+  <data name="gsScTurnSeparate" xml:space="preserve">
+    <value>Separate look-ahead for turns</value>
+  </data>
+  <data name="gsScMotorUnknown" xml:space="preserve">
+    <value>Not measured. A cautious value is used.</value>
+  </data>
+  <data name="gsScMotorKnown" xml:space="preserve">
+    <value>Turns {0}°/s, reacts in {1} s.</value>
+  </data>
+  <data name="gsScMotorBusy" xml:space="preserve">
+    <value>Measuring, keep clear of the wheels.</value>
+  </data>
+  <data name="gsScMotorFailed" xml:space="preserve">
+    <value>The wheels did not follow. Check the steer switch and motor.</value>
+  </data>
+  <data name="gsScMotorAsk" xml:space="preserve">
+    <value>The wheels will turn left and right by themselves. The tractor must stand still and nobody may be near the wheels. Start?</value>
+  </data>
+  <data name="gsScMotorStand" xml:space="preserve">
+    <value>Stop the tractor, turn autosteer off and check that the steer module is connected.</value>
+  </data>
+  <data name="gsScCloseSteer" xml:space="preserve">
+    <value>Close the steer settings first.</value>
+  </data>
+  <data name="gsScErrorAvg" xml:space="preserve">
+    <value>Average error</value>
+  </data>
+  <data name="gsScWeave" xml:space="preserve">
+    <value>Weave</value>
+  </data>
+  <data name="gsScLastTurns" xml:space="preserve">
+    <value>Last turns</value>
+  </data>
 </root>
