@@ -1,0 +1,33 @@
+name: Build tractor version
+
+on:
+  push:
+    branches:
+      - steer-tuning
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v5
+
+    - uses: actions/setup-dotnet@v4
+
+    - name: Test
+      run: dotnet test ./SourceCode/AgOpenGPS.sln
+
+    - name: Publish
+      run: dotnet publish ./SourceCode/AgOpenGPS.sln --configuration Release -p:Version=6.8.6 -p:InformationalVersion=6.8.6-tuning.${{ github.run_number }}
+
+    - name: Pack
+      run: Compress-Archive -Path ./AgOpenGPS -DestinationPath AgOpenGPS_6.8.6-tuning.${{ github.run_number }}.zip
+
+    - name: Release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: gh release create v6.8.6-tuning.${{ github.run_number }} (Get-Item *.zip) --prerelease --target ${{ github.sha }} --title "6.8.6-tuning.${{ github.run_number }}" --notes "Test version. Back up the AgOpenGPS folder first."
