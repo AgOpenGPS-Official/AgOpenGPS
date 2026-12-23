@@ -4716,5 +4716,32 @@ namespace AgOpenGPS.Core.Translations {
                 return ResourceManager.GetString("gsScLastTurns", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Line here.
+        /// </summary>
+        public static string gsBarLineHere {
+            get {
+                return ResourceManager.GetString("gsBarLineHere", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Steer.
+        /// </summary>
+        public static string gsBarSteer {
+            get {
+                return ResourceManager.GetString("gsBarSteer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Steering.
+        /// </summary>
+        public static string gsBarSteering {
+            get {
+                return ResourceManager.GetString("gsBarSteering", resourceCulture);
+            }
+        }
     }
 }

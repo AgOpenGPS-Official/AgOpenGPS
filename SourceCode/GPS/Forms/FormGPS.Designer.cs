@@ -2966,7 +2966,7 @@ namespace AgOpenGPS
         private System.Windows.Forms.ToolStripMenuItem fileToolStripMenuItem;
         private System.Windows.Forms.MenuStrip menuStrip1;
         private System.Windows.Forms.Timer tmrWatchdog;
-        private System.Windows.Forms.Button btnSection1Man;
+        internal System.Windows.Forms.Button btnSection1Man;
         private System.Windows.Forms.Button btnSection2Man;
         private System.Windows.Forms.Button btnSection3Man;
         private System.Windows.Forms.Button btnSection4Man;
@@ -3054,7 +3054,7 @@ namespace AgOpenGPS
         private System.Windows.Forms.ToolStripMenuItem steerWizardMenuItem;
         public System.Windows.Forms.Button btnBrightnessDn;
         public System.Windows.Forms.Button btnBrightnessUp;
-        private System.Windows.Forms.Button btnZone1;
+        internal System.Windows.Forms.Button btnZone1;
         private System.Windows.Forms.Button btnZone2;
         private System.Windows.Forms.Button btnZone3;
         private System.Windows.Forms.Button btnZone4;

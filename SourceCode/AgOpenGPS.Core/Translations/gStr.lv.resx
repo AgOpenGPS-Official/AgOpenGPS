@@ -1340,4 +1340,13 @@ IZMANTOJIET UZ SAVU RISKU.</value>
   <data name="gsScLastTurns" xml:space="preserve">
     <value>Pēdējās reizes</value>
   </data>
+  <data name="gsBarLineHere" xml:space="preserve">
+    <value>Līnija šeit</value>
+  </data>
+  <data name="gsBarSteer" xml:space="preserve">
+    <value>Stūrēt</value>
+  </data>
+  <data name="gsBarSteering" xml:space="preserve">
+    <value>Stūrē</value>
+  </data>
 </root>

@@ -1713,4 +1713,13 @@ USE AT OWN RISK.</value>
   <data name="gsScLastTurns" xml:space="preserve">
     <value>Last turns</value>
   </data>
+  <data name="gsBarLineHere" xml:space="preserve">
+    <value>Line here</value>
+  </data>
+  <data name="gsBarSteer" xml:space="preserve">
+    <value>Steer</value>
+  </data>
+  <data name="gsBarSteering" xml:space="preserve">
+    <value>Steering</value>
+  </data>
 </root>

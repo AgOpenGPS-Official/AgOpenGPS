@@ -414,6 +414,8 @@ namespace AgOpenGPS
             smartWAS = new CSmartWAS(this);
 
             steerCheck = new CSteerCheck(this);
+
+            Controls.Add(new DrivingBar(this));
         }
 
         private void FormGPS_Load(object sender, EventArgs e)
