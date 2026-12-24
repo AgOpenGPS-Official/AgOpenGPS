@@ -66,6 +66,12 @@ namespace AgOpenGPS.Protocols.ISOBUS
                     {
                         boundaries.Add(ParseBoundaryFromLSG(lsg, appModel));
                         outerBuilt = true;
+
+                        // Holes in the field are interior rings (LSG type 2) of the same polygon
+                        foreach (XmlNode hole in node.SelectNodes("LSG[@A='2']"))
+                        {
+                            boundaries.Add(ParseBoundaryFromLSG(hole, appModel));
+                        }
                     }
                 }
                 else if (type == "3" || type == "4" || type == "6")
