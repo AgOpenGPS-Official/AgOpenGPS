@@ -176,6 +176,9 @@ namespace AgOpenGPS
                         btnAutoSteer.Image = trk.isAutoSnapToPivot ? Properties.Resources.AutoSteerOffSnapToPivot : Properties.Resources.AutoSteerOff;
                         //if (yt.isYouTurnBtnOn) btnAutoYouTurn.PerformClick();
                         if (sounds.isSteerSoundOn) sounds.sndAutoSteerOff.Play();
+
+                        ABLine.isABValid = false;
+                        curve.isCurveValid = false;
                     }
 
                     Log.EventWriter("Steer Off, Above Max Safe Speed for Autosteer");
@@ -195,6 +198,10 @@ namespace AgOpenGPS
                 btnAutoSteer.Image = trk.isAutoSnapToPivot ? Properties.Resources.AutoSteerOffSnapToPivot : Properties.Resources.AutoSteerOff;
                 //if (yt.isYouTurnBtnOn) btnAutoYouTurn.PerformClick();
                 if (sounds.isSteerSoundOn) sounds.sndAutoSteerOff.Play();
+
+                // Force the AB line and curve to recalculate now that they are no longer locked to autosteer
+                ABLine.isABValid = false;
+                curve.isCurveValid = false;
             }
             else
             {
@@ -544,7 +551,8 @@ namespace AgOpenGPS
                 f.Close();
             }
 
-            if (this.OwnedForms.Any())
+            //the webcam window does not use any field data, it can stay open
+            if (this.OwnedForms.Any(owned => !(owned is FormWebCam)))
             {
                 TimedMessageBox(2000, gStr.gsWindowsStillOpen, gStr.gsCloseAllWindowsFirst);
                 return;
@@ -1537,6 +1545,9 @@ namespace AgOpenGPS
 
         private void AgShareApiMenuItem_Click(object sender, EventArgs e)
         {
+            // Safety net next to the greyed out menu item
+            if (isJobStarted) return;
+
             var form = new FormAgShareSettings(agShareClient);
             form.ShowDialog(this);
         }

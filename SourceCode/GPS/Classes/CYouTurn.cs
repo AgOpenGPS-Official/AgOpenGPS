@@ -85,6 +85,22 @@ namespace AgOpenGPS
         private bool savedIsTurnLeft;
         private int savedRowSkipsWidth, savedTurnSkips;
         private bool savedPreviousBigSkip;
+
+        // True while howManyPathsAway / isHeadingSameWay already point at the next pass (set by YouTurnTrigger)
+        private bool isPathAdvancedForTurn;
+
+        /// <summary>
+        /// True from YouTurnTrigger until the turn completes or is cancelled. During this window
+        /// ABLine/curve howManyPathsAway and isHeadingSameWay already describe the pass after the turn,
+        /// while the vehicle and implement are still finishing the current pass or are in the headland.
+        /// </summary>
+        public bool IsPathAdvancedForTurn => isYouTurnTriggered && isPathAdvancedForTurn;
+
+        // Pass the vehicle was on when the turn was triggered
+        public int PreTriggerABLinePathsAway => savedABLinePathsAway;
+        public bool PreTriggerABLineHeadingSameWay => savedABLineHeadingSameWay;
+        public int PreTriggerCurvePathsAway => savedCurvePathsAway;
+        public bool PreTriggerCurveHeadingSameWay => savedCurveHeadingSameWay;
         #endregion
 
         //constructor
@@ -1219,17 +1235,22 @@ namespace AgOpenGPS
                     }
 
                     //calculate the new points headings based on fore and aft of point - smoother turns
+                    //keep the first and last points, they are the only ones exactly on the AB lines and the
+                    //in and out legs are extended from them. Dropping them put the legs about 1% of the turn
+                    //radius beside the lines, so the XTE jumped toward the turn side at the trigger.
                     cnt = ytList.Count;
                     vec3[] arr = new vec3[cnt];
-                    cnt -= 2;
                     ytList.CopyTo(arr);
                     ytList.Clear();
 
-                    for (int i = 2; i < cnt; i++)
+                    for (int i = 0; i < cnt; i++)
                     {
+                        int prev = Math.Max(i - 1, 0);
+                        int next = Math.Min(i + 1, cnt - 1);
+
                         vec3 pt3 = new vec3(arr[i]);
-                        pt3.heading = Math.Atan2(arr[i + 1].easting - arr[i - 1].easting,
-                            arr[i + 1].northing - arr[i - 1].northing);
+                        pt3.heading = Math.Atan2(arr[next].easting - arr[prev].easting,
+                            arr[next].northing - arr[prev].northing);
                         if (pt3.heading < 0) pt3.heading += glm.twoPI;
                         ytList.Add(pt3);
                     }
@@ -2431,6 +2452,7 @@ namespace AgOpenGPS
                 savedRowSkipsWidth = rowSkipsWidth;
                 savedTurnSkips = turnSkips;
                 savedPreviousBigSkip = previousBigSkip;
+                isPathAdvancedForTurn = true;
 
                 mf.curve.howManyPathsAway += (isTurnLeft ^ mf.curve.isHeadingSameWay) ? rowSkipsWidth : -rowSkipsWidth;
                 mf.curve.isHeadingSameWay = !mf.curve.isHeadingSameWay;
@@ -2467,12 +2489,14 @@ namespace AgOpenGPS
             rowSkipsWidth = savedRowSkipsWidth;
             turnSkips = savedTurnSkips;
             previousBigSkip = savedPreviousBigSkip;
+            isPathAdvancedForTurn = false;
         }
 
         //Normal copmpletion of youturn
         public void CompleteYouTurn()
         {
             isYouTurnTriggered = false;
+            isPathAdvancedForTurn = false;
             ResetCreatedYouTurn();
             mf.sounds.isBoundAlarming = false;
         }
@@ -2489,6 +2513,7 @@ namespace AgOpenGPS
         {
             //fix you turn
             isYouTurnTriggered = false;
+            isPathAdvancedForTurn = false;
             mf.makeUTurnCounter = 0;
             ytList?.Clear();
             ResetCreatedYouTurn();
