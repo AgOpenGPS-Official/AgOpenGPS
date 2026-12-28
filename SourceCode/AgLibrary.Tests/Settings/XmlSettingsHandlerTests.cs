@@ -47,6 +47,34 @@ namespace AgLibrary.Tests.Settings
         }
 
         [Test]
+        public void LoadXMLFile_ShouldRejectDtdDeclarations()
+        {
+            var filePath = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllText(filePath,
+                    "<?xml version=\"1.0\" encoding=\"utf-8\"?>" +
+                    "<!DOCTYPE configuration [<!ENTITY x \"expanded\">]>" +
+                    "<configuration><userSettings><TestSettings>" +
+                    "<setting name=\"StringSetting\" serializeAs=\"String\"><value>&x;</value></setting>" +
+                    "</TestSettings></userSettings></configuration>");
+
+                var testSettings = new TestSettings();
+                var loadResult = XmlSettingsHandler.LoadXMLFile(filePath, testSettings);
+
+                Assert.That(loadResult, Is.EqualTo(LoadResult.Failed));
+                Assert.That(testSettings.StringSetting, Is.Null);
+            }
+            finally
+            {
+                if (File.Exists(filePath))
+                {
+                    File.Delete(filePath);
+                }
+            }
+        }
+
+        [Test]
         public void SaveXMLFile_ShouldSaveWithoutException()
         {
             // Arrange

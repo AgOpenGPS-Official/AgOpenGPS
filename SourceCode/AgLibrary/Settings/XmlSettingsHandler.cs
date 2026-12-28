@@ -30,7 +30,13 @@ namespace AgLibrary.Settings
                     return LoadResult.MissingFile;
                 }
 
-                using (XmlTextReader reader = new XmlTextReader(filePath))
+                var readerSettings = new XmlReaderSettings
+                {
+                    DtdProcessing = DtdProcessing.Prohibit,
+                    XmlResolver = null
+                };
+
+                using (XmlReader reader = XmlReader.Create(filePath, readerSettings))
                 {
                     string name = "";
                     while (reader.Read())
@@ -60,7 +66,8 @@ namespace AgLibrary.Settings
                                                 if (Debugger.IsAttached)
                                                     throw;// Re-throws the original exception
                                                 Errors = true;
-                                                LogLoadError($"XML field '{name}' in '{filePath}' (type {pinfo.FieldType.Name}, raw value '{OneLine(rawValue, 200)}', line {reader.LineNumber}): {DescribeException(ex)}");
+                                                int lineNumber = (reader as IXmlLineInfo)?.LineNumber ?? 0;
+                                                LogLoadError($"XML field '{name}' in '{filePath}' (type {pinfo.FieldType.Name}, raw value '{OneLine(rawValue, 200)}', line {lineNumber}): {DescribeException(ex)}");
                                             }
                                         }
                                     }
@@ -122,7 +129,7 @@ namespace AgLibrary.Settings
             return single.Length > maxLength ? single.Substring(0, maxLength) + "..." : single;
         }
 
-        private static bool SetFieldValue(FieldInfo pinfo, XmlTextReader reader, object obj, out string rawValue)
+        private static bool SetFieldValue(FieldInfo pinfo, XmlReader reader, object obj, out string rawValue)
         {
             Type fieldType = pinfo.FieldType;
             // Read string values
@@ -206,10 +213,16 @@ namespace AgLibrary.Settings
 
                         if (!string.IsNullOrEmpty(innerXml))
                         {
+                            var nestedSettings = new XmlReaderSettings
+                            {
+                                DtdProcessing = DtdProcessing.Prohibit,
+                                XmlResolver = null
+                            };
                             using (StringReader stringReader = new StringReader(innerXml))
+                            using (XmlReader nestedReader = XmlReader.Create(stringReader, nestedSettings))
                             {
                                 var serializer = new XmlSerializer(fieldType);
-                                object nestedObj = serializer.Deserialize(stringReader);
+                                object nestedObj = serializer.Deserialize(nestedReader);
                                 pinfo.SetValue(obj, nestedObj);
                             }
                         }
