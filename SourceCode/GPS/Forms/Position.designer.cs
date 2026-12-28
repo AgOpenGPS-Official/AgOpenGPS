@@ -1178,13 +1178,13 @@ namespace AgOpenGPS
             {
                 //grab fix and elevation
                 sbGrid.Append(
-                    AppModel.CurrentLatLon.Latitude.ToString("N7", CultureInfo.InvariantCulture) + ","
-                    + AppModel.CurrentLatLon.Longitude.ToString("N7", CultureInfo.InvariantCulture) + ","
+                    AppModel.CurrentLatLon.Latitude.ToString("F7", CultureInfo.InvariantCulture) + ","
+                    + AppModel.CurrentLatLon.Longitude.ToString("F7", CultureInfo.InvariantCulture) + ","
                     + Math.Round((pn.altitude - vehicle.VehicleConfig.AntennaHeight),3).ToString(CultureInfo.InvariantCulture) + ","
                     + pn.fixQuality.ToString(CultureInfo.InvariantCulture) + ","
-                    + pn.fix.easting.ToString("N2", CultureInfo.InvariantCulture) + ","
-                    + pn.fix.northing.ToString("N2", CultureInfo.InvariantCulture) + ","
-                    + pivotAxlePos.heading.ToString("N3", CultureInfo.InvariantCulture) + ","
+                    + pn.fix.easting.ToString("F2", CultureInfo.InvariantCulture) + ","
+                    + pn.fix.northing.ToString("F2", CultureInfo.InvariantCulture) + ","
+                    + pivotAxlePos.heading.ToString("F3", CultureInfo.InvariantCulture) + ","
                     + Math.Round(ahrs.imuRoll,3).ToString(CultureInfo.InvariantCulture) + 
                     "\r\n");
 
