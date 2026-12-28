@@ -491,7 +491,8 @@ namespace AgLibrary.Ntrip.Tests
             {
                 Task run = Task.Run(() => client.RunAsync(cts.Token));
                 Assert.That(SpinUntil(() => client.Status.State == NtripState.Waiting, 20000), Is.True);
-                lock (spans) Assert.That(spans.Count, Is.EqualTo(1), "waiting out the first pause");
+                // The client reports Waiting just before it starts the pause, so wait for the pause itself.
+                Assert.That(SpinUntil(() => { lock (spans) return spans.Count == 1; }), Is.True, "waiting out the first pause");
 
                 var watch = System.Diagnostics.Stopwatch.StartNew();
                 changed.SetResult(true);
