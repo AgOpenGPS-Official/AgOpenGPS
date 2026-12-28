@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Net;
@@ -69,8 +69,9 @@ namespace AgIO
         //scan results placed here
         public string scanReturn = "Scanning...";
         
-        // Data stream
-        private byte[] buffer = new byte[1024];
+        // Data streams (separate buffers prevent concurrent overwrite between UDP and loopback sockets)
+        private readonly byte[] udpBuffer = new byte[4096];
+        private readonly byte[] loopBackBuffer = new byte[4096];
 
         //used to send communication check pgn= C8 or 200
         private byte[] helloFromAgIO = { 0x80, 0x81, 0x7F, 200, 3, 56, 0, 0, 0x47 };
@@ -97,7 +98,7 @@ namespace AgIO
                 UDPSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
                 UDPSocket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.Broadcast, true);
                 UDPSocket.Bind(new IPEndPoint(IPAddress.Any, 9999));
-                UDPSocket.BeginReceiveFrom(buffer, 0, buffer.Length, SocketFlags.None, ref endPointUDP,
+                UDPSocket.BeginReceiveFrom(udpBuffer, 0, udpBuffer.Length, SocketFlags.None, ref endPointUDP,
                     new AsyncCallback(ReceiveDataUDPAsync), null);
 
                 isUDPNetworkConnected = true;
@@ -139,7 +140,7 @@ namespace AgIO
                 loopBackSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
                 loopBackSocket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.Broadcast, true);
                 loopBackSocket.Bind(new IPEndPoint(IPAddress.Loopback, 17777));
-                loopBackSocket.BeginReceiveFrom(buffer, 0, buffer.Length, SocketFlags.None, ref endPointLoopBack, 
+                loopBackSocket.BeginReceiveFrom(loopBackBuffer, 0, loopBackBuffer.Length, SocketFlags.None, ref endPointLoopBack, 
                     new AsyncCallback(ReceiveDataLoopAsync), null);
                 Log.EventWriter("Loopback is Connected: " + IPAddress.Loopback.ToString() + ":17777");
 
@@ -191,10 +192,15 @@ namespace AgIO
 
         private void ReceiveFromLoopBack(byte[] data)
         {
+            if (data == null || data.Length == 0)
+            {
+                return;
+            }
+
             //Send out to udp network
             SendUDPMessage(data, epModule);
 
-            if (data[0] == 0x80 && data[1] == 0x81)
+            if (data.Length >= 4 && data[0] == 0x80 && data[1] == 0x81)
             {
                 switch (data[3])
                 {
@@ -245,22 +251,59 @@ namespace AgIO
 
         private void ReceiveDataLoopAsync(IAsyncResult asyncResult)
         {
+            Socket socket = loopBackSocket;
+            if (socket == null)
+            {
+                return;
+            }
+
+            byte[] localMsg = null;
             try
             {
                 // Receive all data
-                int msgLen = loopBackSocket.EndReceiveFrom(asyncResult, ref endPointLoopBack);
-
-                byte[] localMsg = new byte[msgLen];
-                Array.Copy(buffer, localMsg, msgLen);
-
-                // Listen for more connections again...
-                loopBackSocket.BeginReceiveFrom(buffer, 0, buffer.Length, SocketFlags.None, ref endPointLoopBack, 
-                    new AsyncCallback(ReceiveDataLoopAsync), null);
-
-                BeginInvoke((MethodInvoker)(() => ReceiveFromLoopBack(localMsg)));
+                int msgLen = socket.EndReceiveFrom(asyncResult, ref endPointLoopBack);
+                if (msgLen > 0)
+                {
+                    localMsg = new byte[msgLen];
+                    Array.Copy(loopBackBuffer, localMsg, msgLen);
+                }
+            }
+            catch (ObjectDisposedException)
+            {
+                return;
+            }
+            catch (SocketException)
+            {
+                // Drop oversized (WSAEMSGSIZE) or transient errored datagram and keep listening.
             }
             catch
             {
+            }
+
+            // Always re-arm loopback receive unless socket is shutting down.
+            try
+            {
+                if (loopBackSocket != null)
+                {
+                    endPointLoopBack = new IPEndPoint(IPAddress.Loopback, 0);
+                    loopBackSocket.BeginReceiveFrom(loopBackBuffer, 0, loopBackBuffer.Length, SocketFlags.None, ref endPointLoopBack,
+                        new AsyncCallback(ReceiveDataLoopAsync), null);
+                }
+            }
+            catch
+            {
+                return;
+            }
+
+            if (localMsg != null && !IsDisposed && IsHandleCreated)
+            {
+                try
+                {
+                    BeginInvoke((MethodInvoker)(() => ReceiveFromLoopBack(localMsg)));
+                }
+                catch (InvalidOperationException)
+                {
+                }
             }
         }
 
@@ -306,7 +349,7 @@ namespace AgIO
                         if (isNTRIPLogOn)
                             logUDPSentence.Append(DateTime.Now.ToString("ss.fff\t") + endPoint.ToString() + "\t" + " > NTRIP\r\n");
                     }
-                    else
+                    else if (byteData.Length >= 4)
                     {
                         logUDPSentence.Append(DateTime.Now.ToString("ss.fff\t") + endPoint.ToString() + "\t" + " > " + byteData[3].ToString() + "\r\n");
                     }
@@ -347,23 +390,59 @@ namespace AgIO
 
         private void ReceiveDataUDPAsync(IAsyncResult asyncResult)
         {
+            Socket socket = UDPSocket;
+            if (socket == null)
+            {
+                return;
+            }
+
+            byte[] localMsg = null;
             try
             {
                 // Receive all data
-                int msgLen = UDPSocket.EndReceiveFrom(asyncResult, ref endPointUDP);
-
-                byte[] localMsg = new byte[msgLen];
-                Array.Copy(buffer, localMsg, msgLen);
-
-                // Listen for more connections again...
-                UDPSocket.BeginReceiveFrom(buffer, 0, buffer.Length, SocketFlags.None, ref endPointUDP, 
-                    new AsyncCallback(ReceiveDataUDPAsync), null);
-
-                BeginInvoke((MethodInvoker)(() => ReceiveFromUDP(localMsg)));
-
+                int msgLen = socket.EndReceiveFrom(asyncResult, ref endPointUDP);
+                if (msgLen > 0)
+                {
+                    localMsg = new byte[msgLen];
+                    Array.Copy(udpBuffer, localMsg, msgLen);
+                }
             }
-            catch 
+            catch (ObjectDisposedException)
             {
+                return;
+            }
+            catch (SocketException)
+            {
+                // Drop oversized (WSAEMSGSIZE) or transient errored datagram and keep listening.
+            }
+            catch
+            {
+            }
+
+            // Always re-arm UDP receive unless socket is shutting down.
+            try
+            {
+                if (UDPSocket != null)
+                {
+                    endPointUDP = new IPEndPoint(IPAddress.Any, 0);
+                    UDPSocket.BeginReceiveFrom(udpBuffer, 0, udpBuffer.Length, SocketFlags.None, ref endPointUDP,
+                        new AsyncCallback(ReceiveDataUDPAsync), null);
+                }
+            }
+            catch
+            {
+                return;
+            }
+
+            if (localMsg != null && !IsDisposed && IsHandleCreated)
+            {
+                try
+                {
+                    BeginInvoke((MethodInvoker)(() => ReceiveFromUDP(localMsg)));
+                }
+                catch (InvalidOperationException)
+                {
+                }
             }
         }
 
@@ -371,7 +450,12 @@ namespace AgIO
         {
             try
             {
-                if (data[0] == 0x80 && data[1] == 0x81)
+                if (data == null || data.Length < 2)
+                {
+                    return;
+                }
+
+                if (data.Length >= 4 && data[0] == 0x80 && data[1] == 0x81)
                 {
                     //module return via udp sent to AOG
                     SendToLoopBackMessageAOG(data);
