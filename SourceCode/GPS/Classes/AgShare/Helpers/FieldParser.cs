@@ -1,3 +1,4 @@
+using AgOpenGPS.Core.AgShare;
 using AgOpenGPS.Core.Models;
 using System;
 using System.Collections.Generic;
@@ -22,6 +23,11 @@ namespace AgOpenGPS.Classes.AgShare.Helpers
             if (string.IsNullOrWhiteSpace(dto.Name))
             {
                 throw new ArgumentException("Field name cannot be null, empty or whitespace", nameof(dto));
+            }
+
+            if (!AgSharePathSafety.IsSafeFieldName(dto.Name))
+            {
+                throw new ArgumentException($"Field name contains unsafe path characters: '{dto.Name}'", nameof(dto));
             }
 
             var origin = new Wgs84(dto.Latitude, dto.Longitude);

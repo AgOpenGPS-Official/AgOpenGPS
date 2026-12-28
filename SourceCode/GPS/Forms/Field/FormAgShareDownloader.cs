@@ -1,9 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using AgOpenGPS.Classes.AgShare.Helpers;
+using AgOpenGPS.Core.AgShare;
 using AgOpenGPS.Core.AgShare.Models;
 using AgOpenGPS.Core.Models;
 using AgOpenGPS.Core.Translations;
@@ -125,8 +126,14 @@ namespace AgOpenGPS.Forms.Field
                 return;
             }
 
-            // Build full path to Field.txt
-            string fieldDir = Path.Combine(RegistrySettings.fieldsDirectory, selected.Name);
+            // Build full path to Field.txt safely inside fieldsDirectory
+            if (!AgSharePathSafety.IsSafeFieldName(selected.Name))
+            {
+                FormDialog.Show("AgShare", "Field name contains invalid or unsafe path characters.", DialogSeverity.Error);
+                return;
+            }
+
+            string fieldDir = AgSharePathSafety.ResolveSafeFieldDirectory(RegistrySettings.fieldsDirectory, selected.Name);
             string fieldFile = Path.Combine(fieldDir, "Field.txt");
 
             if (!File.Exists(fieldFile))

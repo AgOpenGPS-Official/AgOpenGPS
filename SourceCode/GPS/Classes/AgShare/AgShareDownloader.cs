@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -38,7 +38,7 @@ namespace AgOpenGPS
                 // Parse DTO - validation is now done inside Parse method
                 var model = AgShareFieldParser.Parse(result.Data);
 
-                string fieldDir = Path.Combine(RegistrySettings.fieldsDirectory, model.Name);
+                string fieldDir = AgSharePathSafety.ResolveSafeFieldDirectory(RegistrySettings.fieldsDirectory, model.Name);
                 FieldFileWriter.WriteAllFiles(model, fieldDir);
                 return true;
             }
@@ -108,14 +108,14 @@ namespace AgOpenGPS
                 try
                 {
                     // Validate field metadata
-                    if (field == null || string.IsNullOrWhiteSpace(field.Name))
+                    if (field == null || !AgSharePathSafety.IsSafeFieldName(field.Name))
                     {
-                        Log.EventWriter($"[AgShare] DownloadAll: Skipping field with invalid name");
+                        Log.EventWriter($"[AgShare] DownloadAll: Skipping field with invalid or unsafe name");
                         failed++;
                         continue;
                     }
 
-                    string dir = Path.Combine(RegistrySettings.fieldsDirectory, field.Name);
+                    string dir = AgSharePathSafety.ResolveSafeFieldDirectory(RegistrySettings.fieldsDirectory, field.Name);
                     string agsharePath = Path.Combine(dir, "agshare.txt");
 
                     bool alreadyExists = false;
