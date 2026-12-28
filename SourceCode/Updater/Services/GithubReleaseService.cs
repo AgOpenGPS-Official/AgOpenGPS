@@ -168,6 +168,32 @@ namespace AgOpenGPS.Updater.Services
         }
 
         /// <summary>
+        /// Validates that an asset download URL uses HTTPS and targets an official GitHub domain.
+        /// </summary>
+        internal static bool IsTrustedDownloadUrl(string downloadUrl)
+        {
+            if (string.IsNullOrWhiteSpace(downloadUrl))
+            {
+                return false;
+            }
+
+            if (!Uri.TryCreate(downloadUrl, UriKind.Absolute, out Uri uri))
+            {
+                return false;
+            }
+
+            if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            string host = uri.Host;
+            return string.Equals(host, "github.com", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(host, "api.github.com", StringComparison.OrdinalIgnoreCase)
+                || host.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
         /// Downloads an asset from a release.
         /// </summary>
         /// <param name="downloadUrl">The URL to download from.</param>
@@ -175,6 +201,11 @@ namespace AgOpenGPS.Updater.Services
         /// <param name="progress">Optional progress reporter.</param>
         public async Task DownloadAsset(string downloadUrl, string destinationPath, IProgress<double> progress = null)
         {
+            if (!IsTrustedDownloadUrl(downloadUrl))
+            {
+                throw new InvalidOperationException($"Untrusted download URL rejected: {downloadUrl}");
+            }
+
             try
             {
                 // Use a new client for download to handle large files better
@@ -242,6 +273,11 @@ namespace AgOpenGPS.Updater.Services
         /// </summary>
         public async Task<byte[]> DownloadAssetToMemory(string downloadUrl, IProgress<double> progress = null)
         {
+            if (!IsTrustedDownloadUrl(downloadUrl))
+            {
+                throw new InvalidOperationException($"Untrusted download URL rejected: {downloadUrl}");
+            }
+
             try
             {
                 using (var downloadClient = new HttpClient())

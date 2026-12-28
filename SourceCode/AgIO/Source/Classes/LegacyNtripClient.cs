@@ -409,8 +409,9 @@ namespace AgIO
 
                     string htt = isHttp10 ? "1.0" : "1.1";
 
-                    //Build authorization string
-                    string str = "GET /" + mount + " HTTP/" + htt + "\r\n";
+                    //Build authorization string (escape mountpoint to prevent HTTP request/header injection)
+                    string safeMount = Uri.EscapeDataString(mount ?? "");
+                    string str = "GET /" + safeMount + " HTTP/" + htt + "\r\n";
                     str += "User-Agent: NTRIP AgOpenGPSClient/6.4\r\n";
                     str += "Authorization: Basic " + auth + "\r\n"; //This line can be removed if no authorization is needed
                     str += "Accept: */*\r\nConnection: close\r\n";

@@ -117,5 +117,17 @@ namespace AgLibrary.Ntrip.Tests
         {
             Assert.That(NtripRequest.Build(new NtripProfile("h.example", 80, "M"), NtripVersion.V2, null), Does.Contain("Host: h.example\r\n"));
         }
+
+        [Test]
+        public void HostAndGga_StripCrLfToPreventHeaderInjection()
+        {
+            var p = new NtripProfile("caster.example\r\nX-Injected: yes", 2101, "M");
+            string r = NtripRequest.Build(p, NtripVersion.V2, "$GPGGA,1*00\r\nX-Evil: 1\r\n");
+
+            Assert.That(r, Does.Not.Contain("\r\nX-Injected:"));
+            Assert.That(r, Does.Not.Contain("\r\nX-Evil:"));
+            Assert.That(r, Does.Contain("Host: caster.exampleX-Injected: yes:2101\r\n"));
+            Assert.That(r, Does.Contain("Ntrip-GGA: $GPGGA,1*00X-Evil: 1\r\n"));
+        }
     }
 }

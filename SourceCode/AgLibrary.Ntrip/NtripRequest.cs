@@ -19,7 +19,7 @@ namespace AgLibrary.Ntrip
             if (v2)
             {
                 // N2, N3: HTTP/1.1 needs a Host header, and NTRIP 2.0 announces itself.
-                sb.Append("Host: ").Append(p.Host);
+                sb.Append("Host: ").Append(SanitizeHeaderValue(p.Host));
                 if (p.Port != 80) sb.Append(':').Append(p.Port.ToString(CultureInfo.InvariantCulture));
                 sb.Append("\r\nNtrip-Version: Ntrip/2.0\r\n");
             }
@@ -30,10 +30,16 @@ namespace AgLibrary.Ntrip
                 sb.Append("Authorization: Basic ")
                   .Append(Convert.ToBase64String(Encoding.UTF8.GetBytes(p.User + ":" + p.Password))).Append("\r\n");
             }
-            if (v2 && gga != null) sb.Append("Ntrip-GGA: ").Append(gga.TrimEnd('\r', '\n')).Append("\r\n");
+            if (v2 && gga != null) sb.Append("Ntrip-GGA: ").Append(SanitizeHeaderValue(gga)).Append("\r\n");
             if (v2) sb.Append("Connection: close\r\n");
             sb.Append("\r\n");
             return sb.ToString();
+        }
+
+        private static string SanitizeHeaderValue(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return "";
+            return value.Replace("\r", "").Replace("\n", "");
         }
     }
 }

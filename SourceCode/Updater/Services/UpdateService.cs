@@ -298,11 +298,31 @@ namespace AgOpenGPS.Updater.Services
             public int OverallPercent { get; set; }
         }
 
+        private const long MaxUncompressedUpdateBytes = 512L * 1024L * 1024L; // 512 MB safety cap against zip bombs
+
         /// <summary>
         /// Extracts zip to temp folder (runs on background thread).
         /// </summary>
         private string ExtractZipToTemp(string zipPath)
         {
+            using (var archive = ZipFile.OpenRead(zipPath))
+            {
+                long totalUncompressed = 0;
+                foreach (var entry in archive.Entries)
+                {
+                    if (entry.Length < 0)
+                    {
+                        throw new InvalidDataException("Update archive contains invalid entry size.");
+                    }
+
+                    totalUncompressed += entry.Length;
+                    if (totalUncompressed > MaxUncompressedUpdateBytes)
+                    {
+                        throw new InvalidDataException("Update archive exceeds maximum allowed uncompressed size.");
+                    }
+                }
+            }
+
             string tempExtractPath = Path.Combine(Path.GetTempPath(), "AgOpenGPS_Update_Extract_" + Guid.NewGuid().ToString("N"));
 
             if (Directory.Exists(tempExtractPath))
@@ -485,11 +505,17 @@ namespace AgOpenGPS.Updater.Services
         /// </summary>
         private string CreateBackup(string installPath, string currentVersion)
         {
-            // Sanitize version for folder name (remove invalid characters)
-            string sanitizedVersion = currentVersion.Replace('-', '_').Replace('+', '.');
+            // Sanitize version for folder name (keep only safe alphanumeric/version characters to prevent path traversal)
+            string sanitizedVersion = SanitizeVersionForFolderName(currentVersion);
             string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
             string backupFolderName = $".backup_{sanitizedVersion}_{timestamp}";
-            string backupPath = Path.Combine(installPath, backupFolderName);
+            string installFull = Path.GetFullPath(installPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string backupPath = Path.GetFullPath(Path.Combine(installFull, backupFolderName));
+
+            if (!backupPath.StartsWith(installFull + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("Resolved backup path escapes installation directory.");
+            }
 
             // Create new backup
             Directory.CreateDirectory(backupPath);
@@ -521,6 +547,25 @@ namespace AgOpenGPS.Updater.Services
             CleanupOldBackups(installPath, 3);
 
             return backupPath;
+        }
+
+        private static string SanitizeVersionForFolderName(string version)
+        {
+            if (string.IsNullOrWhiteSpace(version))
+            {
+                return "unknown";
+            }
+
+            var chars = version.Trim().Select(c =>
+                char.IsLetterOrDigit(c) || c == '.' || c == '_' ? c : '_').ToArray();
+            string cleaned = new string(chars).Trim('.');
+
+            while (cleaned.Contains(".."))
+            {
+                cleaned = cleaned.Replace("..", "_");
+            }
+
+            return string.IsNullOrEmpty(cleaned) ? "unknown" : cleaned;
         }
 
         /// <summary>
