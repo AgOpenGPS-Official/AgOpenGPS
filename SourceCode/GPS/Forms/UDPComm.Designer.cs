@@ -22,7 +22,7 @@ namespace AgOpenGPS
         private EndPoint endPointLoopBack = new IPEndPoint(IPAddress.Loopback, 0);
 
         // Data stream
-        private byte[] loopBuffer = new byte[1024];
+        private byte[] loopBuffer = new byte[4096];
 
         // Status delegate
         public int missedSentenceCount = 0;
@@ -32,28 +32,19 @@ namespace AgOpenGPS
 
         private void ReceiveFromAgIO(byte[] data)
         {
-            if (data.Length > 4 && data[0] == 0x80 && data[1] == 0x81)
+            try
             {
-                int Length = Math.Max((data[4]) + 5, 5);
-                if (data.Length > Length)
-                {
-                    byte CK_A = 0;
-                    for (int j = 2; j < Length; j++)
-                    {
-                        CK_A += data[j];
-                    }
-
-                    if (data[Length] != (byte)CK_A)
-                    {
-                        return;
-                    }
-                }
-                else
+                if (!PgnFrameValidator.TryValidateFrame(data, out byte pgn, out int payloadLength))
                 {
                     return;
                 }
 
-                switch (data[3])
+                if (!PgnFrameValidator.HasValidPayloadForPgn(data, pgn, payloadLength))
+                {
+                    return;
+                }
+
+                switch (pgn)
                 {
                     case 0xD6:
                         {
@@ -317,6 +308,10 @@ namespace AgOpenGPS
                         #endregion
                 }
             }
+            catch (Exception ex)
+            {
+                Log.EventWriter("Catch -> ReceiveFromAgIO: " + ex.Message);
+            }
         }
 
         //start the UDP server
@@ -361,23 +356,63 @@ namespace AgOpenGPS
 
         private void ReceiveAppData(IAsyncResult asyncResult)
         {
+            Socket socket = loopBackSocket;
+            if (socket == null)
+            {
+                return;
+            }
+
+            byte[] localMsg = null;
             try
             {
                 // Receive all data
-                int msgLen = loopBackSocket.EndReceiveFrom(asyncResult, ref endPointLoopBack);
-
-                byte[] localMsg = new byte[msgLen];
-                Array.Copy(loopBuffer, localMsg, msgLen);
-
-                // Listen for more connections again...
-                loopBackSocket.BeginReceiveFrom(loopBuffer, 0, loopBuffer.Length, SocketFlags.None,
-                    ref endPointLoopBack, new AsyncCallback(ReceiveAppData), null);
-
-                BeginInvoke((MethodInvoker)(() => ReceiveFromAgIO(localMsg)));
+                int msgLen = socket.EndReceiveFrom(asyncResult, ref endPointLoopBack);
+                if (msgLen > 0)
+                {
+                    localMsg = new byte[msgLen];
+                    Array.Copy(loopBuffer, localMsg, msgLen);
+                }
+            }
+            catch (ObjectDisposedException)
+            {
+                return;
+            }
+            catch (SocketException)
+            {
+                // Oversized datagram (WSAEMSGSIZE) or transient socket error: drop packet and keep listening.
             }
             catch (Exception)
             {
-                // MessageBox.Show("ReceiveData Error: " + ex.Message, "UDP Server", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+            // Always re-arm the receive loop unless the socket is shutting down.
+            try
+            {
+                if (loopBackSocket != null)
+                {
+                    endPointLoopBack = new IPEndPoint(IPAddress.Loopback, 0);
+                    loopBackSocket.BeginReceiveFrom(loopBuffer, 0, loopBuffer.Length, SocketFlags.None,
+                        ref endPointLoopBack, new AsyncCallback(ReceiveAppData), null);
+                }
+            }
+            catch (ObjectDisposedException)
+            {
+                return;
+            }
+            catch (Exception)
+            {
+                return;
+            }
+
+            if (localMsg != null && !IsDisposed && IsHandleCreated)
+            {
+                try
+                {
+                    BeginInvoke((MethodInvoker)(() => ReceiveFromAgIO(localMsg)));
+                }
+                catch (InvalidOperationException)
+                {
+                }
             }
         }
 

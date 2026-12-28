@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using AgLibrary.Logging;
 
@@ -92,6 +92,13 @@ namespace AgIO
         {
             if (rawBuffer == null) return;
 
+            // Enforce buffer cap before searching for delimiters so data without '\r' cannot grow unbounded.
+            if (rawBuffer.Length > 301)
+            {
+                rawBuffer = "";
+                return;
+            }
+
             //find end of a sentence
             int cr = rawBuffer.IndexOf("\r", StringComparison.Ordinal);
             if (cr == -1) return; // No end found, wait for more data
@@ -171,13 +178,13 @@ namespace AgIO
                 //    if (isGPSSentencesOn) rmcSentence = nextNMEASentence;
                 //}
 
-                else if (words[0] == "$KSXT")
+                else if (words[0] == "$KSXT" && words.Length > 20)
                 {
                     ParseKSXT();
                     if (isGPSSentencesOn) ksxtSentence = nextNMEASentence;
                 }
 
-                else if (words[0] == "$GPHPD")
+                else if (words[0] == "$GPHPD" && words.Length > 18)
                 {
                     ParseHPD();
                     if (isGPSSentencesOn) hpdSentence = nextNMEASentence;
@@ -189,7 +196,7 @@ namespace AgIO
                     if (isGPSSentencesOn) paogiSentence = nextNMEASentence;
                 }
 
-                else if (words[0] == "$PANDA" && words.Length > 14)
+                else if (words[0] == "$PANDA" && words.Length > 15)
                 {
                     ParsePANDA();
                     if (isGPSSentencesOn) pandaSentence = nextNMEASentence;
@@ -438,6 +445,7 @@ namespace AgIO
                 }
 
                 decim -= 2;
+                if (decim < 0) return;
                 double.TryParse(words[2].Substring(0, decim), NumberStyles.Float, CultureInfo.InvariantCulture, out latitude);
                 double.TryParse(words[2].Substring(decim), NumberStyles.Float, CultureInfo.InvariantCulture, out double temp);
                 temp *= 0.01666666666667;
@@ -455,6 +463,7 @@ namespace AgIO
                 }
 
                 decim -= 2;
+                if (decim < 0) return;
                 double.TryParse(words[4].Substring(0, decim), NumberStyles.Float, CultureInfo.InvariantCulture, out longitude);
                 double.TryParse(words[4].Substring(decim), NumberStyles.Float, CultureInfo.InvariantCulture, out temp);
                 longitude += temp * 0.0166666666667;
@@ -646,6 +655,7 @@ namespace AgIO
                 ageX100 = (ushort)(ageData * 100.0);
 
                 decim -= 2;
+                if (decim < 0) return;
                 double.TryParse(words[2].Substring(0, decim), NumberStyles.Float, CultureInfo.InvariantCulture, out latitude);
                 double.TryParse(words[2].Substring(decim), NumberStyles.Float, CultureInfo.InvariantCulture, out double temp);
                 temp *= 0.01666666666666666666666666666667;
@@ -664,6 +674,7 @@ namespace AgIO
                 }
 
                 decim -= 2;
+                if (decim < 0) return;
                 double.TryParse(words[4].Substring(0, decim), NumberStyles.Float, CultureInfo.InvariantCulture, out longitude);
                 double.TryParse(words[4].Substring(decim), NumberStyles.Float, CultureInfo.InvariantCulture, out temp);
                 longitude += temp * 0.01666666666666666666666666666667;
@@ -727,6 +738,7 @@ namespace AgIO
                 }
 
                 decim -= 2;
+                if (decim < 0) return;
                 double.TryParse(words[2].Substring(0, decim),
                     NumberStyles.Float, CultureInfo.InvariantCulture, out latitude);
                 double.TryParse(words[2].Substring(decim),
@@ -747,6 +759,7 @@ namespace AgIO
                 }
 
                 decim -= 2;
+                if (decim < 0) return;
                 double.TryParse(words[4].Substring(0, decim),
                     NumberStyles.Float, CultureInfo.InvariantCulture, out longitude);
                 double.TryParse(words[4].Substring(decim),
