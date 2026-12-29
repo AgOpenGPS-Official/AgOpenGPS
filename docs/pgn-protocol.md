@@ -178,8 +178,14 @@ EndPoint epAgIO = new IPEndPoint(IPAddress.Parse("127.255.255.255"), 17777);
 
 | Bytes | Field | Type | Description |
 |-------|-------|------|-------------|
-| 5-6 | Identifier | ushort | Process data identifier (513 = guidance deviation, 397 = speed, 597 = total distance) |
+| 5-6 | Identifier | ushort | Process data identifier (513 = guidance deviation, 397 = speed, 597 = total distance, 57344 = field size) |
 | 7-10 | Value | int32 | Process data value |
+
+Field size (57344) is in m², outer boundary minus inner boundaries (0 = no boundary). It is from the proprietary DDI range, is only for AOG→TC, and must not be sent on the CAN bus.
+
+Field size is sent while a field is open:
+- When the size changes
+- About once a second
 
 #### PGN 0xF3 (243) - Field Name (AOG→TC)
 

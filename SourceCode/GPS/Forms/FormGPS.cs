@@ -1120,6 +1120,7 @@ namespace AgOpenGPS
             //SendSteerSettingsOutAutoSteerPort();
 
             AppModel.Fields.OpenField();
+            isobus.SendFieldName(currentFieldDirectory);
             startCounter = 0;
 
             btnFieldStats.Visible = true;
@@ -1269,6 +1270,7 @@ namespace AgOpenGPS
             menustripLanguage.Enabled = true;
 
             AppModel.Fields.CloseField();
+            isobus.SendFieldName(string.Empty);
             AgShareApiMenuItem.Enabled = true;
 
 

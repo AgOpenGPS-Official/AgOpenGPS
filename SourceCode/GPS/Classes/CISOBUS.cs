@@ -25,6 +25,11 @@ namespace AgOpenGPS
         private bool actualSpeedSent;
         private int lastTotalDistance;
         private DateTimeOffset totalDistanceTime;
+        // ISO 11783-11 has no DDI for the size of a field, so this one is from its proprietary range.
+        // It is only for the task controller and must not go on the CAN bus.
+        private const ushort FieldAreaIdentifier = 57344;
+        private int lastFieldArea;
+        private readonly Stopwatch fieldAreaClock = new Stopwatch();
 
         // Guidance Track Context (PGN 0xF4)
         private byte trackContextSequence;
@@ -155,6 +160,19 @@ namespace AgOpenGPS
             lastTotalDistance = distance;
             totalDistanceTime = DateTimeOffset.Now;
             SendProcessData(597, distance);
+        }
+
+        public void SetFieldArea(int area)
+        {
+            if (fieldAreaClock.IsRunning
+                && area == lastFieldArea
+                && fieldAreaClock.Elapsed < TimeSpan.FromSeconds(1))
+            {
+                return;
+            }
+            lastFieldArea = area;
+            fieldAreaClock.Restart();
+            SendProcessData(FieldAreaIdentifier, area);
         }
 
         public bool SectionControlEnabled

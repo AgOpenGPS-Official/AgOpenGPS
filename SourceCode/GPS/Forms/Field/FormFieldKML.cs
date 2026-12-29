@@ -67,6 +67,16 @@ namespace AgOpenGPS
 
         private async void btnSave_Click(object sender, EventArgs e)
         {
+            // currentFieldDirectory keeps only the last part of a path, so check that part
+            string fieldName = Path.GetFileName(tboxFieldName.Text.Trim());
+
+            // Must come before JobNew(): an open job saves over the files of the field it is named after
+            if (Directory.Exists(Path.Combine(RegistrySettings.fieldsDirectory, fieldName)))
+            {
+                FormDialog.Show(gStr.gsDirectoryExists, gStr.gsChooseADifferentName, DialogSeverity.Error);
+                return;
+            }
+
             if (mf.isJobStarted)
                 await mf.FileSaveEverythingBeforeClosingField();
 
@@ -341,66 +351,49 @@ namespace AgOpenGPS
                 //start a new job
                 mf.JobNew();
 
-                //create it for first save
-                if ((!string.IsNullOrEmpty(directoryName)) && (Directory.Exists(directoryName)))
+                mf.pn.DefineLocalPlane(new Wgs84(latK, lonK), true);
+
+                if ((!string.IsNullOrEmpty(directoryName)) && (!Directory.Exists(directoryName)))
+                { Directory.CreateDirectory(directoryName); }
+
+                if (!mf.isJobStarted)
                 {
-                    FormDialog.Show(gStr.gsChooseADifferentName, gStr.gsDirectoryExists, DialogSeverity.Error);
+                    FormDialog.Show(gStr.gsFieldNotOpen, gStr.gsCreateNewField, DialogSeverity.Error);
                     return;
                 }
-                else
+                string myFileName;
+
+                directoryName = Path.Combine(RegistrySettings.fieldsDirectory, mf.currentFieldDirectory);
+
+                if ((directoryName.Length > 0) && (!Directory.Exists(directoryName)))
+                { Directory.CreateDirectory(directoryName); }
+
+                myFileName = "Field.txt";
+
+                using (StreamWriter writer = new StreamWriter(Path.Combine(directoryName, myFileName)))
                 {
-                    mf.pn.DefineLocalPlane(new Wgs84(latK, lonK), true);
+                    writer.WriteLine(DateTime.Now.ToString("yyyy-MMMM-dd hh:mm:ss tt", CultureInfo.InvariantCulture));
 
-                    //make sure directory exists, or create it
-                    if ((!string.IsNullOrEmpty(directoryName)) && (!Directory.Exists(directoryName)))
-                    { Directory.CreateDirectory(directoryName); }
+                    writer.WriteLine("$FieldDir");
+                    writer.WriteLine("KML Derived");
 
-                    //create the field file header info
-                    if (!mf.isJobStarted)
-                    {
-                        FormDialog.Show(gStr.gsFieldNotOpen, gStr.gsCreateNewField, DialogSeverity.Error);
-                        return;
-                    }
-                    string myFileName;
+                    writer.WriteLine("$Offsets");
+                    writer.WriteLine("0,0");
 
-                    //get the directory and make sure it exists, create if not
-                    directoryName = Path.Combine(RegistrySettings.fieldsDirectory, mf.currentFieldDirectory);
+                    writer.WriteLine("Convergence");
+                    writer.WriteLine("0");
 
-                    if ((directoryName.Length > 0) && (!Directory.Exists(directoryName)))
-                    { Directory.CreateDirectory(directoryName); }
-
-                    myFileName = "Field.txt";
-
-                    using (StreamWriter writer = new StreamWriter(Path.Combine(directoryName, myFileName)))
-                    {
-                        //Write out the date
-                        writer.WriteLine(DateTime.Now.ToString("yyyy-MMMM-dd hh:mm:ss tt", CultureInfo.InvariantCulture));
-
-                        writer.WriteLine("$FieldDir");
-                        writer.WriteLine("KML Derived");
-
-                        //write out the easting and northing Offsets
-                        writer.WriteLine("$Offsets");
-                        writer.WriteLine("0,0");
-
-                        writer.WriteLine("Convergence");
-                        writer.WriteLine("0");
-
-                        writer.WriteLine("StartFix");
-                        writer.WriteLine(
-                            mf.AppModel.LocalPlane.Origin.Latitude.ToString(CultureInfo.InvariantCulture) + "," +
-                            mf.AppModel.LocalPlane.Origin.Longitude.ToString(CultureInfo.InvariantCulture));
-                    }
-
-                    mf.FileCreateSections();
-                    mf.FileCreateRecPath();
-                    mf.FileCreateContour();
-                    mf.FileCreateElevation();
-                    mf.FileSaveFlags();
-                    //mf.FileSaveABLine();
-                    //mf.FileSaveCurveLine();
-                    //mf.FileSaveHeadland();
+                    writer.WriteLine("StartFix");
+                    writer.WriteLine(
+                        mf.AppModel.LocalPlane.Origin.Latitude.ToString(CultureInfo.InvariantCulture) + "," +
+                        mf.AppModel.LocalPlane.Origin.Longitude.ToString(CultureInfo.InvariantCulture));
                 }
+
+                mf.FileCreateSections();
+                mf.FileCreateRecPath();
+                mf.FileCreateContour();
+                mf.FileCreateElevation();
+                mf.FileSaveFlags();
             }
             catch (Exception ex)
             {

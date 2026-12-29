@@ -78,13 +78,18 @@ namespace AgOpenGPS
                 return;
             }
 
-            //append date time to name
+            // currentFieldDirectory keeps only the last part of a path, so check that part
+            string fieldName = Path.GetFileName(tboxFieldName.Text.Trim());
+            DirectoryInfo dirNewField = new DirectoryInfo(Path.Combine(RegistrySettings.fieldsDirectory, fieldName));
 
-            mf.currentFieldDirectory = tboxFieldName.Text.Trim();
+            // Must come before JobNew(): an open job saves over the files of the field it is named after
+            if (dirNewField.Exists)
+            {
+                FormDialog.Show(gStr.gsDirectoryExists, gStr.gsChooseADifferentName, DialogSeverity.Error);
+                return;
+            }
 
-            //get the directory and make sure it exists, create if not
-            DirectoryInfo dirNewField = new DirectoryInfo(Path.Combine(RegistrySettings.fieldsDirectory, mf.currentFieldDirectory));
-
+            mf.currentFieldDirectory = fieldName;
             mf.menustripLanguage.Enabled = false;
             //if no template set just make a new file.
             try
@@ -92,30 +97,17 @@ namespace AgOpenGPS
                 //start a new job
                 mf.JobNew();
 
-                //create it for first save
-                if (dirNewField.Exists)
-                {
-                    FormDialog.Show(gStr.gsDirectoryExists, gStr.gsChooseADifferentName, DialogSeverity.Error);
-                    return;
-                }
-                else
-                {
-                    mf.pn.DefineLocalPlane(mf.AppModel.CurrentLatLon, false);
+                mf.pn.DefineLocalPlane(mf.AppModel.CurrentLatLon, false);
 
-                    dirNewField.Create();
+                dirNewField.Create();
 
-                    //create the field file header info
-                    mf.FileCreateField();
-                    mf.FileCreateSections();
-                    mf.FileCreateRecPath();
-                    mf.FileCreateContour();
-                    mf.FileCreateElevation();
-                    mf.FileSaveFlags();
-                    mf.FileCreateBoundary();
-                    //mf.FileSaveABLine();
-                    //mf.FileSaveCurveLine();
-                    //mf.FileSaveHeadland();
-                }
+                mf.FileCreateField();
+                mf.FileCreateSections();
+                mf.FileCreateRecPath();
+                mf.FileCreateContour();
+                mf.FileCreateElevation();
+                mf.FileSaveFlags();
+                mf.FileCreateBoundary();
             }
             catch (Exception ex)
             {
