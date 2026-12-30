@@ -69,8 +69,9 @@ namespace AgIO
         //scan results placed here
         public string scanReturn = "Scanning...";
         
-        // Data stream
-        private byte[] buffer = new byte[1024];
+        // One each: both sockets can receive at the same time
+        private readonly byte[] loopBackBuffer = new byte[1024];
+        private readonly byte[] udpBuffer = new byte[1024];
 
         //used to send communication check pgn= C8 or 200
         private byte[] helloFromAgIO = { 0x80, 0x81, 0x7F, 200, 3, 56, 0, 0, 0x47 };
@@ -97,7 +98,7 @@ namespace AgIO
                 UDPSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
                 UDPSocket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.Broadcast, true);
                 UDPSocket.Bind(new IPEndPoint(IPAddress.Any, 9999));
-                UDPSocket.BeginReceiveFrom(buffer, 0, buffer.Length, SocketFlags.None, ref endPointUDP,
+                UDPSocket.BeginReceiveFrom(udpBuffer, 0, udpBuffer.Length, SocketFlags.None, ref endPointUDP,
                     new AsyncCallback(ReceiveDataUDPAsync), null);
 
                 isUDPNetworkConnected = true;
@@ -139,7 +140,7 @@ namespace AgIO
                 loopBackSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
                 loopBackSocket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.Broadcast, true);
                 loopBackSocket.Bind(new IPEndPoint(IPAddress.Loopback, 17777));
-                loopBackSocket.BeginReceiveFrom(buffer, 0, buffer.Length, SocketFlags.None, ref endPointLoopBack, 
+                loopBackSocket.BeginReceiveFrom(loopBackBuffer, 0, loopBackBuffer.Length, SocketFlags.None, ref endPointLoopBack,
                     new AsyncCallback(ReceiveDataLoopAsync), null);
                 Log.EventWriter("Loopback is Connected: " + IPAddress.Loopback.ToString() + ":17777");
 
@@ -186,6 +187,23 @@ namespace AgIO
         }
 
         #endregion
+
+        // When a sent packet finds no listener, Windows fails a later receive with ConnectionReset, and several
+        // can be waiting. Without the retry AgIO would hear nothing more on this socket until it is restarted.
+        private static void ListenAgain(Socket socket, byte[] buffer, ref EndPoint endPoint, AsyncCallback onReceive)
+        {
+            while (true)
+            {
+                try
+                {
+                    socket.BeginReceiveFrom(buffer, 0, buffer.Length, SocketFlags.None, ref endPoint, onReceive, null);
+                    return;
+                }
+                catch (SocketException ex) when (ex.SocketErrorCode == SocketError.ConnectionReset)
+                {
+                }
+            }
+        }
 
         #region Receive LoopBack
 
@@ -247,20 +265,26 @@ namespace AgIO
         {
             try
             {
-                // Receive all data
-                int msgLen = loopBackSocket.EndReceiveFrom(asyncResult, ref endPointLoopBack);
+                byte[] localMsg = null;
+                try
+                {
+                    int msgLen = loopBackSocket.EndReceiveFrom(asyncResult, ref endPointLoopBack);
 
-                byte[] localMsg = new byte[msgLen];
-                Array.Copy(buffer, localMsg, msgLen);
+                    localMsg = new byte[msgLen];
+                    Array.Copy(loopBackBuffer, localMsg, msgLen);
+                }
+                catch (SocketException)
+                {
+                    //only this packet is lost, keep listening
+                }
 
-                // Listen for more connections again...
-                loopBackSocket.BeginReceiveFrom(buffer, 0, buffer.Length, SocketFlags.None, ref endPointLoopBack, 
-                    new AsyncCallback(ReceiveDataLoopAsync), null);
+                ListenAgain(loopBackSocket, loopBackBuffer, ref endPointLoopBack, ReceiveDataLoopAsync);
 
-                BeginInvoke((MethodInvoker)(() => ReceiveFromLoopBack(localMsg)));
+                if (localMsg != null) BeginInvoke((MethodInvoker)(() => ReceiveFromLoopBack(localMsg)));
             }
             catch
             {
+                //usually the socket or the window is closing
             }
         }
 
@@ -349,21 +373,26 @@ namespace AgIO
         {
             try
             {
-                // Receive all data
-                int msgLen = UDPSocket.EndReceiveFrom(asyncResult, ref endPointUDP);
+                byte[] localMsg = null;
+                try
+                {
+                    int msgLen = UDPSocket.EndReceiveFrom(asyncResult, ref endPointUDP);
 
-                byte[] localMsg = new byte[msgLen];
-                Array.Copy(buffer, localMsg, msgLen);
+                    localMsg = new byte[msgLen];
+                    Array.Copy(udpBuffer, localMsg, msgLen);
+                }
+                catch (SocketException)
+                {
+                    //only this packet is lost, keep listening
+                }
 
-                // Listen for more connections again...
-                UDPSocket.BeginReceiveFrom(buffer, 0, buffer.Length, SocketFlags.None, ref endPointUDP, 
-                    new AsyncCallback(ReceiveDataUDPAsync), null);
+                ListenAgain(UDPSocket, udpBuffer, ref endPointUDP, ReceiveDataUDPAsync);
 
-                BeginInvoke((MethodInvoker)(() => ReceiveFromUDP(localMsg)));
-
+                if (localMsg != null) BeginInvoke((MethodInvoker)(() => ReceiveFromUDP(localMsg)));
             }
-            catch 
+            catch
             {
+                //usually the socket or the window is closing
             }
         }
 
