@@ -40,6 +40,7 @@ namespace AgIO
             this.lblCurentLon = new System.Windows.Forms.Label();
             this.lblCurrentLat = new System.Windows.Forms.Label();
             this.lblMod2Comm = new System.Windows.Forms.Label();
+            this.lblISOBUSComm = new System.Windows.Forms.Label();
             this.lblMod1Comm = new System.Windows.Forms.Label();
             this.lblIMUComm = new System.Windows.Forms.Label();
             this.lblFromGPS = new System.Windows.Forms.Label();
@@ -86,6 +87,7 @@ namespace AgIO
             this.btnIMU = new System.Windows.Forms.Button();
             this.btnSteer = new System.Windows.Forms.Button();
             this.btnMachine = new System.Windows.Forms.Button();
+            this.btnISOBUS = new System.Windows.Forms.Button();
             this.btnGPS = new System.Windows.Forms.Button();
             this.btnSlide = new System.Windows.Forms.Button();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
@@ -168,6 +170,19 @@ namespace AgIO
             this.lblMod2Comm.TabIndex = 178;
             this.lblMod2Comm.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
+            // lblISOBUSComm
+            // 
+            this.lblISOBUSComm.BackColor = System.Drawing.Color.Transparent;
+            this.lblISOBUSComm.Font = new System.Drawing.Font("Tahoma", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblISOBUSComm.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
+            this.lblISOBUSComm.Location = new System.Drawing.Point(167, 427);
+            this.lblISOBUSComm.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblISOBUSComm.Name = "lblISOBUSComm";
+            this.lblISOBUSComm.Size = new System.Drawing.Size(64, 25);
+            this.lblISOBUSComm.TabIndex = 190;
+            this.lblISOBUSComm.Text = "TC";
+            this.lblISOBUSComm.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
             // lblMod1Comm
             // 
             this.lblMod1Comm.BackColor = System.Drawing.Color.Transparent;
@@ -227,7 +242,7 @@ namespace AgIO
             this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.toolStripDropDownButton1,
             this.settingsMenuStrip});
-            this.statusStrip1.Location = new System.Drawing.Point(0, 412);
+            this.statusStrip1.Location = new System.Drawing.Point(0, 497);
             this.statusStrip1.Name = "statusStrip1";
             this.statusStrip1.Padding = new System.Windows.Forms.Padding(1, 0, 11, 0);
             this.statusStrip1.Size = new System.Drawing.Size(230, 70);
@@ -660,7 +675,7 @@ namespace AgIO
             this.btnGPS_Out.ForeColor = System.Drawing.Color.Black;
             this.btnGPS_Out.Image = global::AgIO.Properties.Resources.GPS_Out;
             this.btnGPS_Out.ImeMode = System.Windows.Forms.ImeMode.NoControl;
-            this.btnGPS_Out.Location = new System.Drawing.Point(333, 415);
+            this.btnGPS_Out.Location = new System.Drawing.Point(333, 500);
             this.btnGPS_Out.Margin = new System.Windows.Forms.Padding(4);
             this.btnGPS_Out.Name = "btnGPS_Out";
             this.btnGPS_Out.Size = new System.Drawing.Size(89, 65);
@@ -780,6 +795,23 @@ namespace AgIO
             this.btnMachine.UseVisualStyleBackColor = false;
             this.btnMachine.Click += new System.EventHandler(this.btnBringUpCommSettings_Click);
             // 
+            // btnISOBUS
+            // 
+            this.btnISOBUS.BackColor = System.Drawing.Color.Transparent;
+            this.btnISOBUS.BackgroundImage = global::AgIO.Properties.Resources.Isobus;
+            this.btnISOBUS.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.btnISOBUS.FlatAppearance.BorderColor = System.Drawing.SystemColors.HotTrack;
+            this.btnISOBUS.FlatAppearance.BorderSize = 0;
+            this.btnISOBUS.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnISOBUS.ImeMode = System.Windows.Forms.ImeMode.NoControl;
+            this.btnISOBUS.Location = new System.Drawing.Point(238, 410);
+            this.btnISOBUS.Margin = new System.Windows.Forms.Padding(4);
+            this.btnISOBUS.Name = "btnISOBUS";
+            this.btnISOBUS.Size = new System.Drawing.Size(84, 59);
+            this.btnISOBUS.TabIndex = 189;
+            this.btnISOBUS.UseVisualStyleBackColor = false;
+            this.btnISOBUS.Click += new System.EventHandler(this.btnISOBUS_Click);
+            // 
             // btnGPS
             // 
             this.btnGPS.BackColor = System.Drawing.Color.Transparent;
@@ -810,7 +842,7 @@ namespace AgIO
             this.btnSlide.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnSlide.ForeColor = System.Drawing.Color.White;
             this.btnSlide.ImeMode = System.Windows.Forms.ImeMode.NoControl;
-            this.btnSlide.Location = new System.Drawing.Point(701, 409);
+            this.btnSlide.Location = new System.Drawing.Point(701, 494);
             this.btnSlide.Margin = new System.Windows.Forms.Padding(4);
             this.btnSlide.Name = "btnSlide";
             this.btnSlide.Size = new System.Drawing.Size(89, 65);
@@ -860,7 +892,7 @@ namespace AgIO
             this.btnRunAOG.ForeColor = System.Drawing.Color.White;
             this.btnRunAOG.Image = global::AgIO.Properties.Resources.AgIOBtn;
             this.btnRunAOG.ImeMode = System.Windows.Forms.ImeMode.NoControl;
-            this.btnRunAOG.Location = new System.Drawing.Point(227, 415);
+            this.btnRunAOG.Location = new System.Drawing.Point(227, 500);
             this.btnRunAOG.Margin = new System.Windows.Forms.Padding(4);
             this.btnRunAOG.Name = "btnRunAOG";
             this.btnRunAOG.Size = new System.Drawing.Size(89, 65);
@@ -936,7 +968,7 @@ namespace AgIO
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.Gainsboro;
             this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.ClientSize = new System.Drawing.Size(981, 486);
+            this.ClientSize = new System.Drawing.Size(981, 571);
             this.ControlBox = false;
             this.Controls.Add(this.ntripCard);
             //the Extend view button sits over the right part of the bottom row of the corrections list, so it is above it in z-order
@@ -957,6 +989,7 @@ namespace AgIO
             this.Controls.Add(this.btnIMU);
             this.Controls.Add(this.btnSteer);
             this.Controls.Add(this.btnMachine);
+            this.Controls.Add(this.btnISOBUS);
             this.Controls.Add(this.btnGPS);
             this.Controls.Add(this.lblWorkSwitchStatus);
             this.Controls.Add(this.label9);
@@ -970,6 +1003,7 @@ namespace AgIO
             this.Controls.Add(this.label8);
             this.Controls.Add(this.lblGPS1Comm);
             this.Controls.Add(this.lblMod2Comm);
+            this.Controls.Add(this.lblISOBUSComm);
             this.Controls.Add(this.lblMod1Comm);
             this.Controls.Add(this.label6);
             this.Controls.Add(this.lblIMUComm);
@@ -1013,6 +1047,7 @@ namespace AgIO
         private System.Windows.Forms.Label lblCurrentLat;
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.Label lblMod2Comm;
+        private System.Windows.Forms.Label lblISOBUSComm;
         private System.Windows.Forms.Label lblMod1Comm;
         private System.Windows.Forms.Label lblIMUComm;
         private System.Windows.Forms.Label lblFromGPS;
@@ -1050,6 +1085,7 @@ namespace AgIO
         public System.Windows.Forms.Button btnIMU;
         public System.Windows.Forms.Button btnGPS;
         public System.Windows.Forms.Button btnMachine;
+        public System.Windows.Forms.Button btnISOBUS;
         public System.Windows.Forms.Button btnSteer;
         private System.Windows.Forms.ToolStripMenuItem toolStripEthernet;
         private System.Windows.Forms.ToolStripMenuItem toolStripSerialMonitor;

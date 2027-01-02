@@ -1,7 +1,9 @@
-﻿using Microsoft.Win32;
+﻿using AgIO.Controls;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -12,11 +14,37 @@ namespace AgIO
         // TODO: separate the logic in this Form into another class
         private Process aogTaskControllerProcess;
 
+        // The number of channels to offer per adapter, as the items are named in cboxRadioAdapter
+        private static readonly Dictionary<string, int> adapterChannels = new Dictionary<string, int>
+        {
+            { "PEAK-PCAN", 16 },
+            { "InnoMaker-USB2CAN", 2 },
+            { "Rusoku-TouCAN", 16 },
+            { "SYS-TEC-USB2CAN", 2 },
+            { "CandleLight", 4 },
+            { "Kvaser", 8 }
+        };
+
+        // Adapters that connect over the network: the channel is the device's address
+        private static readonly Dictionary<string, string> adapterAddressHints = new Dictionary<string, string>
+        {
+            { "Proemion", "IP address of the CANlink device, optionally followed by :port" },
+            { "CANsub", "Host name or IP address of the CANsub, optionally followed by @channel (1 to 4)" }
+        };
+
         public FormISOBUS()
         {
             InitializeComponent();
             cboxRadioAdapter.SelectedIndex = Properties.Settings.Default.isobus_canAdapterIndex;
             cboxRadioChannel.SelectedIndex = Properties.Settings.Default.isobus_canChannelIndex;
+            textBoxCanAddress.Text = Properties.Settings.Default.isobus_canAddress;
+        }
+
+        public bool IsTaskControllerRunning => aogTaskControllerProcess != null && !aogTaskControllerProcess.HasExited;
+
+        private bool IsAddressAdapter()
+        {
+            return cboxRadioAdapter.SelectedItem != null && adapterAddressHints.ContainsKey(cboxRadioAdapter.SelectedItem.ToString());
         }
 
         private void btnOpenIsobus_Click(object sender, EventArgs e)
@@ -42,6 +70,18 @@ namespace AgIO
                     return;
                 }
 
+                // Check the address before stopping a running AOG-TaskController
+                string channel = cboxRadioChannel.SelectedItem?.ToString() ?? "";
+                if (IsAddressAdapter())
+                {
+                    channel = textBoxCanAddress.Text.Trim();
+                    if (channel.Length == 0 || channel.Any(char.IsWhiteSpace) || channel.Contains("\""))
+                    {
+                        MessageBox.Show(adapterAddressHints[cboxRadioAdapter.SelectedItem.ToString()], "Enter the device's address");
+                        return;
+                    }
+                }
+
                 // Stop any other running instances
                 Process[] processes = Process.GetProcessesByName("AOG-TaskController");
                 foreach (Process process in processes)
@@ -51,7 +91,7 @@ namespace AgIO
 
                 path += @"\bin\AOG-TaskController.exe";
 
-                var arguments = $"--can_adapter={cboxRadioAdapter.SelectedItem} --can_channel={cboxRadioChannel.SelectedItem} --log_level=debug  --log2file";
+                var arguments = $"--can_adapter={cboxRadioAdapter.SelectedItem} --can_channel={channel} --log_level=debug  --log2file";
 
                 aogTaskControllerProcess = new Process
                 {
@@ -257,13 +297,23 @@ namespace AgIO
                     // Check if current adapter allows channel selection
                     string adapter = cboxRadioAdapter.SelectedItem.ToString();
 
-                    Dictionary<string, int> adapterChannels = new Dictionary<string, int>
+                    if (adapterAddressHints.ContainsKey(adapter))
                     {
-                        { "PEAK-PCAN", 16 },
-                        { "InnoMaker-USB2CAN", 2 },
-                        { "Rusoku-TouCAN", 16 },
-                        { "SYS-TEC-USB2CAN", 2 }
-                    };
+                        // A network adapter: the device's address instead of a channel number
+                        flowLayoutChannel.Visible = true;
+                        flowLayoutChannel.Width = 240;
+                        lblChannel.Text = "Address";
+                        cboxRadioChannel.Visible = false;
+                        textBoxCanAddress.Visible = true;
+                        textBoxCanAddress.Enabled = aogTaskControllerProcess == null || aogTaskControllerProcess.HasExited;
+                        return;
+                    }
+
+                    flowLayoutChannel.Width = 133;
+                    lblChannel.Text = "Channel";
+                    cboxRadioChannel.Visible = true;
+                    textBoxCanAddress.Visible = false;
+
                     if (adapterChannels.ContainsKey(adapter))
                     {
                         flowLayoutChannel.Visible = true;
@@ -304,6 +354,20 @@ namespace AgIO
         private void cboxRadioChannel_SelectedIndexChanged(object sender, EventArgs e)
         {
             Properties.Settings.Default.isobus_canChannelIndex = cboxRadioChannel.SelectedIndex;
+        }
+
+        private void textBoxCanAddress_TextChanged(object sender, EventArgs e)
+        {
+            Properties.Settings.Default.isobus_canAddress = textBoxCanAddress.Text.Trim();
+        }
+
+        private void textBoxCanAddress_Click(object sender, EventArgs e)
+        {
+            FormLoop loop = Owner as FormLoop ?? Application.OpenForms.OfType<FormLoop>().FirstOrDefault();
+            if (loop != null && loop.isKeyboardOn)
+            {
+                textBoxCanAddress.ShowKeyboard(this);
+            }
         }
     }
 }

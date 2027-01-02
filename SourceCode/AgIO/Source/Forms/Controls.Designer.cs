@@ -225,6 +225,11 @@ namespace AgIO
         }
 
 
+        private void btnISOBUS_Click(object sender, EventArgs e)
+        {
+            ShowISOBUS();
+        }
+
         private void isobusToolStripMenuItem_Click(object sender, EventArgs e)
         {
             ShowISOBUS();

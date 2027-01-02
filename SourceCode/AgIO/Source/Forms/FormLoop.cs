@@ -59,6 +59,9 @@ namespace AgIO
         public int packetSizeNTRIP;
 
         public bool lastHelloGPS, lastHelloAutoSteer, lastHelloMachine, lastHelloIMU;
+
+        //ISOBUS button colour: 0 = ISOBUS off, 1 = AOG-TaskController running, 2 = ISOBUS on but AOG-TaskController not running
+        private int lastIsobusState = -1;
         public bool isConnectedIMU, isConnectedSteer, isConnectedMachine;
 
         //is the fly out displayed
@@ -339,7 +342,7 @@ namespace AgIO
                 pictureBox1.Dispose();
                 oneSecondLoopTimer.Interval = 1000;
                 this.Width = CollapsedWidth;
-                this.Height = 530;
+                this.Height = 615;
                 return;
             }
 
@@ -562,6 +565,13 @@ namespace AgIO
                     lastHelloIMU = currentHello;
                     if (Settings.Default.setDisplay_ShowOnWarning) ShowAgIO();
                 }
+            }
+
+            int isobusState = !Settings.Default.isobus_isOn ? 0 : (isobusForm.IsTaskControllerRunning ? 1 : 2);
+            if (isobusState != lastIsobusState)
+            {
+                btnISOBUS.BackColor = isobusState == 1 ? Color.LimeGreen : (isobusState == 2 ? Color.Red : Color.Transparent);
+                lastIsobusState = isobusState;
             }
 
             currentHello = traffic.cntrGPSOut != 0;
